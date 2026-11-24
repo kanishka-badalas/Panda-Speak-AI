@@ -1,0 +1,549 @@
+{
+  "users": [
+    {
+      "id": "demo-user-1",
+      "name": "Rohan Sharma",
+      "email": "rohan@example.com",
+      "passwordHash": "$2a$10$wT8K4eLqJ9P0N5QyWfGgXe5kK7Xv9B6U1m2Z3a4b5c6d7e8f9g0h",
+      "avatar": "panda_student",
+      "languageMode": "hinglish",
+      "xp": 420,
+      "gems": 150,
+      "streakCount": 5,
+      "lastActiveDate": "2026-11-24",
+      "streakFreeze": 1,
+      "hearts": 5,
+      "maxHearts": 5,
+      "level": 3,
+      "league": "Silver",
+      "createdAt": "2026-11-24T06:07:26.125Z"
+    },
+    {
+      "id": "demo-user-2",
+      "name": "Priya Patel",
+      "email": "priya@example.com",
+      "passwordHash": "",
+      "avatar": "panda_runner",
+      "languageMode": "hinglish",
+      "xp": 780,
+      "gems": 320,
+      "streakCount": 14,
+      "lastActiveDate": "2026-11-24",
+      "streakFreeze": 2,
+      "hearts": 5,
+      "maxHearts": 5,
+      "level": 5,
+      "league": "Gold",
+      "createdAt": "2026-11-24T06:07:26.125Z"
+    },
+    {
+      "id": "demo-user-3",
+      "name": "Amit Verma",
+      "email": "amit@example.com",
+      "passwordHash": "",
+      "avatar": "panda_pilot",
+      "languageMode": "hinglish",
+      "xp": 290,
+      "gems": 80,
+      "streakCount": 3,
+      "lastActiveDate": "2026-11-24",
+      "streakFreeze": 0,
+      "hearts": 4,
+      "maxHearts": 5,
+      "level": 2,
+      "league": "Bronze",
+      "createdAt": "2026-11-24T06:07:26.125Z"
+    },
+    {
+      "id": "guest-1795500697639-lk8z1",
+      "name": "Explorer Panda",
+      "email": "guest-1795500697639-lk8z1@pandaspeak.local",
+      "passwordHash": "",
+      "avatar": "panda_explorer",
+      "languageMode": "english",
+      "xp": 130,
+      "gems": 122,
+      "streakCount": 3,
+      "lastActiveDate": "2026-11-24",
+      "streakFreeze": 1,
+      "hearts": 5,
+      "maxHearts": 5,
+      "level": 1,
+      "league": "Bronze",
+      "createdAt": "2026-11-24T06:11:37.640Z"
+    },
+    {
+      "id": "guest-1795502673921-l6vlz",
+      "name": "Explorer Panda",
+      "email": "guest-1795502673921-l6vlz@pandaspeak.local",
+      "passwordHash": "",
+      "avatar": "panda_explorer",
+      "languageMode": "hinglish",
+      "xp": 100,
+      "gems": 120,
+      "streakCount": 3,
+      "lastActiveDate": "2026-11-24",
+      "streakFreeze": 1,
+      "hearts": 5,
+      "maxHearts": 5,
+      "level": 1,
+      "league": "Bronze",
+      "createdAt": "2026-11-24T06:44:33.921Z"
+    },
+    {
+      "id": "guest-1795502676017-v1gu3",
+      "name": "Explorer Panda",
+      "email": "guest-1795502676017-v1gu3@pandaspeak.local",
+      "passwordHash": "",
+      "avatar": "panda_explorer",
+      "languageMode": "hinglish",
+      "xp": 100,
+      "gems": 120,
+      "streakCount": 3,
+      "lastActiveDate": "2026-11-24",
+      "streakFreeze": 1,
+      "hearts": 5,
+      "maxHearts": 5,
+      "level": 1,
+      "league": "Bronze",
+      "createdAt": "2026-11-24T06:44:36.017Z"
+    },
+    {
+      "id": "guest-1795502676960-6h4qg",
+      "name": "Explorer Panda",
+      "email": "guest-1795502676960-6h4qg@pandaspeak.local",
+      "passwordHash": "",
+      "avatar": "panda_explorer",
+      "languageMode": "english",
+      "xp": 270,
+      "gems": 136,
+      "streakCount": 3,
+      "lastActiveDate": "2026-11-24",
+      "streakFreeze": 1,
+      "hearts": 5,
+      "maxHearts": 5,
+      "level": 2,
+      "league": "Bronze",
+      "createdAt": "2026-11-24T06:44:36.960Z"
+    },
+    {
+      "id": "guest-1795524441757-c2spc",
+      "name": "Explorer Panda",
+      "email": "guest-1795524441757-c2spc@pandaspeak.local",
+      "passwordHash": "",
+      "avatar": "panda_explorer",
+      "languageMode": "hinglish",
+      "xp": 100,
+      "gems": 120,
+      "streakCount": 3,
+      "lastActiveDate": "2026-11-24",
+      "streakFreeze": 1,
+      "hearts": 5,
+      "maxHearts": 5,
+      "level": 1,
+      "league": "Bronze",
+      "createdAt": "2026-11-24T12:47:21.757Z"
+    },
+    {
+      "id": "guest-1795524442877-o30ot",
+      "name": "Explorer Panda",
+      "email": "guest-1795524442877-o30ot@pandaspeak.local",
+      "passwordHash": "",
+      "avatar": "panda_explorer",
+      "languageMode": "hinglish",
+      "xp": 100,
+      "gems": 120,
+      "streakCount": 3,
+      "lastActiveDate": "2026-11-24",
+      "streakFreeze": 1,
+      "hearts": 5,
+      "maxHearts": 5,
+      "level": 1,
+      "league": "Bronze",
+      "createdAt": "2026-11-24T12:47:22.877Z"
+    },
+    {
+      "id": "guest-1795524443694-5w755",
+      "name": "Explorer Panda",
+      "email": "guest-1795524443694-5w755@pandaspeak.local",
+      "passwordHash": "",
+      "avatar": "panda_explorer",
+      "languageMode": "hinglish",
+      "xp": 100,
+      "gems": 120,
+      "streakCount": 3,
+      "lastActiveDate": "2026-11-24",
+      "streakFreeze": 1,
+      "hearts": 5,
+      "maxHearts": 5,
+      "level": 1,
+      "league": "Bronze",
+      "createdAt": "2026-11-24T12:47:23.694Z"
+    },
+    {
+      "id": "user-1795524479788-zeizp",
+      "name": "kanishka",
+      "email": "gkanishka297@gmailcom",
+      "passwordHash": "$2a$10$AKyDsM0FPBU9JIENAxidOOGeDM1UsLeIolMbzBWxWymwOD1FtE1eS",
+      "avatar": "panda_student",
+      "languageMode": "hinglish",
+      "xp": 85,
+      "gems": 103,
+      "streakCount": 1,
+      "lastActiveDate": "2026-11-24",
+      "streakFreeze": 1,
+      "hearts": 5,
+      "maxHearts": 5,
+      "level": 1,
+      "league": "Bronze",
+      "createdAt": "2026-11-24T12:47:59.788Z"
+    },
+    {
+      "id": "guest-1795524618401-dcv0s",
+      "name": "Explorer Panda",
+      "email": "guest-1795524618401-dcv0s@pandaspeak.local",
+      "passwordHash": "",
+      "avatar": "panda_explorer",
+      "languageMode": "hinglish",
+      "xp": 100,
+      "gems": 120,
+      "streakCount": 3,
+      "lastActiveDate": "2026-11-24",
+      "streakFreeze": 1,
+      "hearts": 5,
+      "maxHearts": 5,
+      "level": 1,
+      "league": "Bronze",
+      "createdAt": "2026-11-24T12:50:18.401Z"
+    }
+  ],
+  "progress": [
+    {
+      "userId": "demo-user-1",
+      "lessonId": "u1-l1",
+      "completed": true,
+      "score": 100,
+      "accuracy": 95,
+      "attempts": 1,
+      "updatedAt": "2026-11-24T06:07:26.125Z"
+    },
+    {
+      "userId": "demo-user-1",
+      "lessonId": "u1-l2",
+      "completed": true,
+      "score": 90,
+      "accuracy": 88,
+      "attempts": 2,
+      "updatedAt": "2026-11-24T06:07:26.125Z"
+    }
+  ],
+  "sessions": [],
+  "pronunciations": [
+    {
+      "id": "pr-1795524594882",
+      "userId": "user-1795524479788-zeizp",
+      "targetSentence": "I would be delighted to collaborate on this strategic initiative.",
+      "spokenSentence": "What workplace scenario would you like to practice?",
+      "accuracyScore": 0,
+      "phoneticFeedback": "Koi baat nahi! Slow speed mein ek-ek word Bao ke saath repeat karein.",
+      "wordFeedback": [
+        {
+          "word": "i",
+          "spokenWord": "what",
+          "status": "mispronounced",
+          "tip": "Dhyan dein: isko \"i\" pronounce karte hain."
+        },
+        {
+          "word": "would",
+          "spokenWord": "workplace",
+          "status": "mispronounced",
+          "tip": "Dhyan dein: isko \"would\" pronounce karte hain."
+        },
+        {
+          "word": "be",
+          "spokenWord": "scenario",
+          "status": "mispronounced",
+          "tip": "Dhyan dein: isko \"be\" pronounce karte hain."
+        },
+        {
+          "word": "delighted",
+          "spokenWord": "would",
+          "status": "mispronounced",
+          "tip": "Dhyan dein: isko \"delighted\" pronounce karte hain."
+        },
+        {
+          "word": "to",
+          "spokenWord": "you",
+          "status": "mispronounced",
+          "tip": "Dhyan dein: isko \"to\" pronounce karte hain."
+        },
+        {
+          "word": "collaborate",
+          "spokenWord": "like",
+          "status": "mispronounced",
+          "tip": "Dhyan dein: isko \"collaborate\" pronounce karte hain."
+        },
+        {
+          "word": "on",
+          "spokenWord": "to",
+          "status": "mispronounced",
+          "tip": "Dhyan dein: isko \"on\" pronounce karte hain."
+        },
+        {
+          "word": "this",
+          "spokenWord": "practice",
+          "status": "mispronounced",
+          "tip": "Dhyan dein: isko \"this\" pronounce karte hain."
+        },
+        {
+          "word": "strategic",
+          "status": "missing",
+          "tip": "Yeh word bolna reh gaya tha."
+        },
+        {
+          "word": "initiative",
+          "status": "missing",
+          "tip": "Yeh word bolna reh gaya tha."
+        }
+      ],
+      "timestamp": "2026-11-24T12:49:54.882Z"
+    },
+    {
+      "id": "pr-1795524415596",
+      "userId": "guest-1795502676960-6h4qg",
+      "targetSentence": "There is no doubt that the subtle receipt was honest.",
+      "spokenSentence": "There is no doubt that the sub receipt was honest.",
+      "accuracyScore": 90,
+      "phoneticFeedback": "Shaandaar! Aapka accent aur pronunciation ekdum clear aur confident tha.",
+      "wordFeedback": [
+        {
+          "word": "there",
+          "spokenWord": "there",
+          "status": "correct"
+        },
+        {
+          "word": "is",
+          "spokenWord": "is",
+          "status": "correct"
+        },
+        {
+          "word": "no",
+          "spokenWord": "no",
+          "status": "correct"
+        },
+        {
+          "word": "doubt",
+          "spokenWord": "doubt",
+          "status": "correct"
+        },
+        {
+          "word": "that",
+          "spokenWord": "that",
+          "status": "correct"
+        },
+        {
+          "word": "the",
+          "spokenWord": "the",
+          "status": "correct"
+        },
+        {
+          "word": "subtle",
+          "spokenWord": "sub",
+          "status": "mispronounced",
+          "tip": "Dhyan dein: isko \"subtle\" pronounce karte hain."
+        },
+        {
+          "word": "receipt",
+          "spokenWord": "receipt",
+          "status": "correct"
+        },
+        {
+          "word": "was",
+          "spokenWord": "was",
+          "status": "correct"
+        },
+        {
+          "word": "honest",
+          "spokenWord": "honest",
+          "status": "correct"
+        }
+      ],
+      "timestamp": "2026-11-24T12:46:55.596Z"
+    },
+    {
+      "id": "pr-1795524386124",
+      "userId": "guest-1795502676960-6h4qg",
+      "targetSentence": "We witnessed very wonderful variations in the valley.",
+      "spokenSentence": "We witnessed very wonderful variations in the valley.",
+      "accuracyScore": 100,
+      "phoneticFeedback": "Shaandaar! Aapka accent aur pronunciation ekdum clear aur confident tha.",
+      "wordFeedback": [
+        {
+          "word": "we",
+          "spokenWord": "we",
+          "status": "correct"
+        },
+        {
+          "word": "witnessed",
+          "spokenWord": "witnessed",
+          "status": "correct"
+        },
+        {
+          "word": "very",
+          "spokenWord": "very",
+          "status": "correct"
+        },
+        {
+          "word": "wonderful",
+          "spokenWord": "wonderful",
+          "status": "correct"
+        },
+        {
+          "word": "variations",
+          "spokenWord": "variations",
+          "status": "correct"
+        },
+        {
+          "word": "in",
+          "spokenWord": "in",
+          "status": "correct"
+        },
+        {
+          "word": "the",
+          "spokenWord": "the",
+          "status": "correct"
+        },
+        {
+          "word": "valley",
+          "spokenWord": "valley",
+          "status": "correct"
+        }
+      ],
+      "timestamp": "2026-11-24T12:46:26.124Z"
+    },
+    {
+      "id": "pr-1795502549108",
+      "userId": "guest-1795500697639-lk8z1",
+      "targetSentence": "I think three thousand people thought thoroughly about this.",
+      "spokenSentence": "I think 3000 people thought truly about this.",
+      "accuracyScore": 22,
+      "phoneticFeedback": "Koi baat nahi! Slow speed mein ek-ek word Bao ke saath repeat karein.",
+      "wordFeedback": [
+        {
+          "word": "i",
+          "spokenWord": "i",
+          "status": "correct"
+        },
+        {
+          "word": "think",
+          "spokenWord": "think",
+          "status": "correct"
+        },
+        {
+          "word": "three",
+          "spokenWord": "3000",
+          "status": "mispronounced",
+          "tip": "Dhyan dein: isko \"three\" pronounce karte hain."
+        },
+        {
+          "word": "thousand",
+          "spokenWord": "people",
+          "status": "mispronounced",
+          "tip": "Dhyan dein: isko \"thousand\" pronounce karte hain."
+        },
+        {
+          "word": "people",
+          "spokenWord": "thought",
+          "status": "mispronounced",
+          "tip": "Dhyan dein: isko \"people\" pronounce karte hain."
+        },
+        {
+          "word": "thought",
+          "spokenWord": "truly",
+          "status": "mispronounced",
+          "tip": "Dhyan dein: isko \"thought\" pronounce karte hain."
+        },
+        {
+          "word": "thoroughly",
+          "spokenWord": "about",
+          "status": "mispronounced",
+          "tip": "Dhyan dein: isko \"thoroughly\" pronounce karte hain."
+        },
+        {
+          "word": "about",
+          "spokenWord": "this",
+          "status": "mispronounced",
+          "tip": "Dhyan dein: isko \"about\" pronounce karte hain."
+        },
+        {
+          "word": "this",
+          "status": "missing",
+          "tip": "Yeh word bolna reh gaya tha."
+        }
+      ],
+      "timestamp": "2026-11-24T06:42:29.108Z"
+    },
+    {
+      "id": "pr-1795502512430",
+      "userId": "guest-1795500697639-lk8z1",
+      "targetSentence": "I think three thousand people thought thoroughly about this.",
+      "spokenSentence": "Hello, are you listening My voice?",
+      "accuracyScore": 0,
+      "phoneticFeedback": "Koi baat nahi! Slow speed mein ek-ek word Bao ke saath repeat karein.",
+      "wordFeedback": [
+        {
+          "word": "i",
+          "spokenWord": "hello",
+          "status": "mispronounced",
+          "tip": "Dhyan dein: isko \"i\" pronounce karte hain."
+        },
+        {
+          "word": "think",
+          "spokenWord": "are",
+          "status": "mispronounced",
+          "tip": "Dhyan dein: isko \"think\" pronounce karte hain."
+        },
+        {
+          "word": "three",
+          "spokenWord": "you",
+          "status": "mispronounced",
+          "tip": "Dhyan dein: isko \"three\" pronounce karte hain."
+        },
+        {
+          "word": "thousand",
+          "spokenWord": "listening",
+          "status": "mispronounced",
+          "tip": "Dhyan dein: isko \"thousand\" pronounce karte hain."
+        },
+        {
+          "word": "people",
+          "spokenWord": "my",
+          "status": "mispronounced",
+          "tip": "Dhyan dein: isko \"people\" pronounce karte hain."
+        },
+        {
+          "word": "thought",
+          "spokenWord": "voice",
+          "status": "mispronounced",
+          "tip": "Dhyan dein: isko \"thought\" pronounce karte hain."
+        },
+        {
+          "word": "thoroughly",
+          "status": "missing",
+          "tip": "Yeh word bolna reh gaya tha."
+        },
+        {
+          "word": "about",
+          "status": "missing",
+          "tip": "Yeh word bolna reh gaya tha."
+        },
+        {
+          "word": "this",
+          "status": "missing",
+          "tip": "Yeh word bolna reh gaya tha."
+        }
+      ],
+      "timestamp": "2026-11-24T06:41:52.430Z"
+    }
+  ]
+}
