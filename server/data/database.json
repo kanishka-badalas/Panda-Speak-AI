@@ -187,8 +187,8 @@
       "passwordHash": "$2a$10$AKyDsM0FPBU9JIENAxidOOGeDM1UsLeIolMbzBWxWymwOD1FtE1eS",
       "avatar": "panda_student",
       "languageMode": "hinglish",
-      "xp": 85,
-      "gems": 103,
+      "xp": 120,
+      "gems": 106,
       "streakCount": 1,
       "lastActiveDate": "2026-11-24",
       "streakFreeze": 1,
@@ -215,6 +215,132 @@
       "level": 1,
       "league": "Bronze",
       "createdAt": "2026-11-24T12:50:18.401Z"
+    },
+    {
+      "id": "guest-1795529589604-dxx5o",
+      "name": "Explorer Panda",
+      "email": "guest-1795529589604-dxx5o@pandaspeak.local",
+      "passwordHash": "",
+      "avatar": "panda_explorer",
+      "languageMode": "hinglish",
+      "xp": 100,
+      "gems": 120,
+      "streakCount": 3,
+      "lastActiveDate": "2026-11-24",
+      "streakFreeze": 1,
+      "hearts": 5,
+      "maxHearts": 5,
+      "level": 1,
+      "league": "Bronze",
+      "createdAt": "2026-11-24T14:13:09.604Z"
+    },
+    {
+      "id": "user-1795529718694-jxxb7",
+      "name": "kritika",
+      "email": "kritikasingh639426@gmail.com",
+      "passwordHash": "$2a$10$Vj6HxHHK/2q65TpP40M9d.ES3Xxg0bpKUlwVEe6CWvwvcw02KagHu",
+      "avatar": "panda_student",
+      "languageMode": "hinglish",
+      "xp": 50,
+      "gems": 100,
+      "streakCount": 1,
+      "lastActiveDate": "2026-11-24",
+      "streakFreeze": 1,
+      "hearts": 5,
+      "maxHearts": 5,
+      "level": 1,
+      "league": "Bronze",
+      "createdAt": "2026-11-24T14:15:18.694Z"
+    },
+    {
+      "id": "guest-1795529745371-udn5n",
+      "name": "Explorer Panda",
+      "email": "guest-1795529745371-udn5n@pandaspeak.local",
+      "passwordHash": "",
+      "avatar": "panda_explorer",
+      "languageMode": "hinglish",
+      "xp": 100,
+      "gems": 120,
+      "streakCount": 3,
+      "lastActiveDate": "2026-11-24",
+      "streakFreeze": 1,
+      "hearts": 5,
+      "maxHearts": 5,
+      "level": 1,
+      "league": "Bronze",
+      "createdAt": "2026-11-24T14:15:45.372Z"
+    },
+    {
+      "id": "guest-1795529748046-ex0rt",
+      "name": "Explorer Panda",
+      "email": "guest-1795529748046-ex0rt@pandaspeak.local",
+      "passwordHash": "",
+      "avatar": "panda_explorer",
+      "languageMode": "hinglish",
+      "xp": 100,
+      "gems": 120,
+      "streakCount": 3,
+      "lastActiveDate": "2026-11-24",
+      "streakFreeze": 1,
+      "hearts": 5,
+      "maxHearts": 5,
+      "level": 1,
+      "league": "Bronze",
+      "createdAt": "2026-11-24T14:15:48.046Z"
+    },
+    {
+      "id": "user-1795529850466-8bomd",
+      "name": "kanishka badalas",
+      "email": "gkanishka297@gmail.com",
+      "passwordHash": "$2a$10$2rozyT/m5hUyiz88CNrpj.A1uddYHPRblQ8/sCPnQVkbkkdlUJ0bG",
+      "avatar": "panda_student",
+      "languageMode": "hinglish",
+      "xp": 50,
+      "gems": 100,
+      "streakCount": 2,
+      "lastActiveDate": "2026-11-25",
+      "streakFreeze": 1,
+      "hearts": 5,
+      "maxHearts": 5,
+      "level": 1,
+      "league": "Bronze",
+      "createdAt": "2026-11-24T14:17:30.466Z"
+    },
+    {
+      "id": "guest-1795588832206-prfza",
+      "name": "Explorer Panda",
+      "email": "guest-1795588832206-prfza@pandaspeak.local",
+      "passwordHash": "",
+      "avatar": "panda_explorer",
+      "languageMode": "hinglish",
+      "xp": 155,
+      "gems": 125,
+      "streakCount": 3,
+      "lastActiveDate": "2026-11-25",
+      "streakFreeze": 1,
+      "hearts": 5,
+      "maxHearts": 5,
+      "level": 2,
+      "league": "Bronze",
+      "createdAt": "2026-11-25T06:40:32.207Z"
+    },
+    {
+      "id": "guest-1795594759749-4whv5",
+      "name": "Explorer Panda",
+      "email": "guest-1795594759749-4whv5@pandaspeak.local",
+      "passwordHash": "",
+      "avatar": "panda_explorer",
+      "languageMode": "hinglish",
+      "xp": 210,
+      "gems": 131,
+      "streakCount": 3,
+      "lastActiveDate": "2026-11-25",
+      "streakFreeze": 1,
+      "hearts": 5,
+      "maxHearts": 5,
+      "level": 2,
+      "league": "Bronze",
+      "createdAt": "2026-11-25T08:19:19.749Z"
     }
   ],
   "progress": [
@@ -239,6 +365,110 @@
   ],
   "sessions": [],
   "pronunciations": [
+    {
+      "id": "pr-1795594658290",
+      "userId": "guest-1795588832206-prfza",
+      "targetSentence": "We witnessed very wonderful variations in the valley.",
+      "spokenSentence": "We witnessed very wonderful variations in the world.",
+      "accuracyScore": 88,
+      "phoneticFeedback": "Shaandaar! Aapka accent aur pronunciation ekdum clear aur confident tha.",
+      "wordFeedback": [
+        {
+          "word": "we",
+          "spokenWord": "we",
+          "status": "correct"
+        },
+        {
+          "word": "witnessed",
+          "spokenWord": "witnessed",
+          "status": "correct"
+        },
+        {
+          "word": "very",
+          "spokenWord": "very",
+          "status": "correct"
+        },
+        {
+          "word": "wonderful",
+          "spokenWord": "wonderful",
+          "status": "correct"
+        },
+        {
+          "word": "variations",
+          "spokenWord": "variations",
+          "status": "correct"
+        },
+        {
+          "word": "in",
+          "spokenWord": "in",
+          "status": "correct"
+        },
+        {
+          "word": "the",
+          "spokenWord": "the",
+          "status": "correct"
+        },
+        {
+          "word": "valley",
+          "spokenWord": "world",
+          "status": "mispronounced",
+          "tip": "Dhyan dein: isko \"valley\" pronounce karte hain."
+        }
+      ],
+      "timestamp": "2026-11-25T08:17:38.290Z"
+    },
+    {
+      "id": "pr-1795529558832",
+      "userId": "user-1795524479788-zeizp",
+      "targetSentence": "We witnessed very wonderful variations in the valley.",
+      "spokenSentence": "We witness very wonderful variations in the valley.",
+      "accuracyScore": 98,
+      "phoneticFeedback": "Shaandaar! Aapka accent aur pronunciation ekdum clear aur confident tha.",
+      "wordFeedback": [
+        {
+          "word": "we",
+          "spokenWord": "we",
+          "status": "correct"
+        },
+        {
+          "word": "witnessed",
+          "spokenWord": "witness",
+          "status": "minor_error",
+          "tip": "Aapne \"witness\" bola, par sahi pronunciation \"witnessed\" hai."
+        },
+        {
+          "word": "very",
+          "spokenWord": "very",
+          "status": "correct"
+        },
+        {
+          "word": "wonderful",
+          "spokenWord": "wonderful",
+          "status": "correct"
+        },
+        {
+          "word": "variations",
+          "spokenWord": "variations",
+          "status": "correct"
+        },
+        {
+          "word": "in",
+          "spokenWord": "in",
+          "status": "correct"
+        },
+        {
+          "word": "the",
+          "spokenWord": "the",
+          "status": "correct"
+        },
+        {
+          "word": "valley",
+          "spokenWord": "valley",
+          "status": "correct"
+        }
+      ],
+      "timestamp": "2026-11-24T14:12:38.832Z"
+    },
     {
       "id": "pr-1795524594882",
       "userId": "user-1795524479788-zeizp",
