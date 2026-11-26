@@ -95,6 +95,14 @@ export interface GDParticipantMessage {
   text: string;
 }
 
+export interface SpeakingEvaluation {
+  pronunciationScore: number; // 0-100
+  vocabularyScore: number;    // 0-100
+  fluencyScore: number;       // 0-100
+  overallScore: number;       // 0-100
+  feedbackSummary: string;
+}
+
 export interface ChatMessage {
   id: string;
   sender: 'user' | 'ai';
@@ -107,6 +115,7 @@ export interface ChatMessage {
   writingOutput?: WritingOutput;
   gdEvaluation?: GDEvaluation;
   gdParticipants?: GDParticipantMessage[];
+  speakingEvaluation?: SpeakingEvaluation;
   baoEmotion?: 'happy' | 'thinking' | 'encouraging' | 'celebrating' | 'curious';
   suggestedQuickReplies?: string[];
   timestamp: string;

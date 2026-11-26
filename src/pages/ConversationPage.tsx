@@ -440,6 +440,7 @@ export const ConversationPage: React.FC<ConversationPageProps> = ({ user, onAwar
           writingOutput: data.response.writingOutput,
           gdEvaluation: data.response.gdEvaluation,
           gdParticipants: data.response.gdParticipants,
+          speakingEvaluation: data.response.speakingEvaluation,
           baoEmotion: data.response.baoEmotion || 'happy',
           suggestedQuickReplies: data.response.suggestedQuickReplies,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
@@ -1014,6 +1015,48 @@ export const ConversationPage: React.FC<ConversationPageProps> = ({ user, onAwar
                         <span className="font-extrabold text-panda-green block mb-1">💡 High-Impact Phrasing:</span>
                         <p className="text-white font-semibold">{msg.gdEvaluation.howToExpressBetter}</p>
                       </div>
+                    )}
+                  </div>
+                )}
+
+                {/* 4B. SPEAKING SCORE EVALUATION (Out of 100: Pronunciation, Vocabulary, Fluency) */}
+                {isAI && msg.speakingEvaluation && (
+                  <div className="rounded-2xl border-2 border-panda-green/50 bg-panda-card p-3.5 shadow-duo-card space-y-2.5 animate-fadeIn">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-panda-border/60 pb-2">
+                      <div className="flex items-center gap-2 text-xs font-black text-panda-green">
+                        <Target className="h-3.5 w-3.5" />
+                        <span>Speaking Evaluation</span>
+                      </div>
+                      <span className="rounded-lg bg-panda-green/20 border border-panda-green/50 px-2.5 py-0.5 text-xs font-black text-panda-green">
+                        Overall: {msg.speakingEvaluation.overallScore} / 100
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      {[
+                        { label: 'Pronunciation', score: msg.speakingEvaluation.pronunciationScore, barColor: 'bg-panda-blue', textColor: 'text-panda-blue' },
+                        { label: 'Vocabulary', score: msg.speakingEvaluation.vocabularyScore, barColor: 'bg-panda-yellow', textColor: 'text-panda-yellow' },
+                        { label: 'Fluency', score: msg.speakingEvaluation.fluencyScore, barColor: 'bg-panda-green', textColor: 'text-panda-green' },
+                      ].map((metric) => (
+                        <div key={metric.label} className="rounded-xl border border-panda-border/70 bg-panda-bg/80 p-2.5 space-y-1.5">
+                          <div className="flex items-center justify-between text-[11px] font-extrabold">
+                            <span className="text-gray-300">{metric.label}</span>
+                            <span className={metric.textColor}>{metric.score}/100</span>
+                          </div>
+                          <div className="h-1.5 w-full rounded-full bg-panda-border overflow-hidden">
+                            <div
+                              className={`h-1.5 rounded-full transition-all duration-500 ${metric.barColor}`}
+                              style={{ width: `${Math.min(Math.max(metric.score, 0), 100)}%` }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {msg.speakingEvaluation.feedbackSummary && (
+                      <p className="text-xs text-gray-300 leading-relaxed pt-0.5">
+                        {msg.speakingEvaluation.feedbackSummary}
+                      </p>
                     )}
                   </div>
                 )}

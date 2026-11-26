@@ -32,6 +32,14 @@ export interface GDParticipantMessage {
   text: string;
 }
 
+export interface SpeakingEvaluation {
+  pronunciationScore: number; // 0-100
+  vocabularyScore: number;    // 0-100
+  fluencyScore: number;       // 0-100
+  overallScore: number;       // 0-100
+  feedbackSummary: string;
+}
+
 export interface AIResponsePayload {
   displayText: string;
   speechText: string;
@@ -51,6 +59,7 @@ export interface AIResponsePayload {
   writingOutput?: WritingOutput;
   gdEvaluation?: GDEvaluation;
   gdParticipants?: GDParticipantMessage[];
+  speakingEvaluation?: SpeakingEvaluation;
   baoEmotion: 'happy' | 'thinking' | 'encouraging' | 'celebrating' | 'curious';
   suggestedQuickReplies: string[];
 }
@@ -264,6 +273,13 @@ STRICT OPERATIONAL RULES:
     "counterArgument": "Key counterargument to defend against",
     "howToExpressBetter": "High-impact rephrasing of user's point"
   },
+  "speakingEvaluation": {
+    "pronunciationScore": number (0-100),
+    "vocabularyScore": number (0-100),
+    "fluencyScore": number (0-100),
+    "overallScore": number (0-100),
+    "feedbackSummary": "Specific 1-2 sentence score feedback on pronunciation, vocabulary, and fluency"
+  },
   "communicationTip": "GD strategy tip (e.g. how to handle interruptions, acknowledge peers, or structure arguments)",
   "vocabularySpotlight": [
     { "word": "advanced debate word", "meaningInRomanHindi": "definition", "example": "example sentence" }
@@ -319,6 +335,13 @@ RULES:
   },
   "betterAlternative": "Natural native alternative",
   "communicationTip": "Fluency and sentence formation tip",
+  "speakingEvaluation": {
+    "pronunciationScore": number (0-100),
+    "vocabularyScore": number (0-100),
+    "fluencyScore": number (0-100),
+    "overallScore": number (0-100),
+    "feedbackSummary": "Specific 1-2 sentence feedback explaining the marks out of 100"
+  },
   "vocabularySpotlight": [
     { "word": "word", "meaningInRomanHindi": "definition", "example": "example" }
   ],
@@ -326,6 +349,244 @@ RULES:
   "suggestedQuickReplies": ["Reply 1", "Reply 2", "Reply 3"]
 }
 `;
+}
+
+interface GrammarAnalysis {
+  grammarCorrection?: AIResponsePayload['grammarCorrection'];
+  correctedText: string;
+  mistakeCount: number;
+  betterAlternative?: string;
+}
+
+function analyzeUserGrammar(userText: string, isEnglish: boolean): GrammarAnalysis {
+  let corrected = userText.trim();
+  const issues: Array<{ original: string; replacement: string; explanation: string }> = [];
+
+  const rules: Array<{
+    regex: RegExp;
+    replace: string | ((...args: string[]) => string);
+    labelOrig: (m: string) => string;
+    labelFix: (m: string) => string;
+    en: string;
+    hi: string;
+  }> = [
+    {
+      regex: /\bmyself\s+([a-zA-Z]+)\b/i,
+      replace: 'My name is $1',
+      labelOrig: (m) => m,
+      labelFix: (m) => m.replace(/myself\s+/i, 'My name is '),
+      en: 'Avoid starting a self-introduction with "Myself". Use "My name is" or "I am".',
+      hi: 'Introduction "Myself" se shuru nahi karte; "My name is" ya "I am" use karein.',
+    },
+    {
+      regex: /\b(i am|i'm)\s+agree\b/i,
+      replace: 'I agree',
+      labelOrig: (m) => m,
+      labelFix: () => 'I agree',
+      en: '"Agree" is a verb, so do not use "am" before it. Say "I agree".',
+      hi: '"Agree" khud verb hai, isliye "am" nahi lagate. Seedha "I agree" bolein.',
+    },
+    {
+      regex: /\brevert\s+back\b/i,
+      replace: 'reply',
+      labelOrig: (m) => m,
+      labelFix: () => 'reply',
+      en: '"Revert" already means to return/reply, so "back" is redundant.',
+      hi: '"Revert" ke saath "back" redundant hota hai; sirf "reply" ya "revert" bolein.',
+    },
+    {
+      regex: /\b(i am|i'm)\s+having\s+([^.,!?]*(?:experience|years?|months?))\b/i,
+      replace: 'I have $2',
+      labelOrig: (m) => m,
+      labelFix: (m) => m.replace(/\b(i am|i'm)\s+having\b/i, 'I have'),
+      en: 'Use simple present "I have" instead of "I am having" when stating experience.',
+      hi: 'Experience batate waqt "I am having" nahi, "I have" use karein.',
+    },
+    {
+      regex: /\b(did not|didn't)\s+(went|knew|came|saw|ate|took|gave|made|said|got)\b/i,
+      replace: (_m, aux, verb) => {
+        const baseMap: Record<string, string> = {
+          went: 'go', knew: 'know', came: 'come', saw: 'see', ate: 'eat',
+          took: 'take', gave: 'give', made: 'make', said: 'say', got: 'get',
+        };
+        return `${aux} ${baseMap[verb.toLowerCase()] || verb}`;
+      },
+      labelOrig: (m) => m,
+      labelFix: (m) => m.replace(/\b(went|knew|came|saw|ate|took|gave|made|said|got)\b/i, (v) => ({
+        went: 'go', knew: 'know', came: 'come', saw: 'see', ate: 'eat',
+        took: 'take', gave: 'give', made: 'make', said: 'say', got: 'get',
+      }[v.toLowerCase()] || v)),
+      en: 'After "did not / didn\'t", always use the base verb form (e.g., "did not go"), not the past tense.',
+      hi: '"did not / didn\'t" ke baad hamesha verb ki base form aati hai (jaise "did not go").',
+    },
+    {
+      regex: /\b(i|you|we|they)\s+goes\b/i,
+      replace: '$1 go',
+      labelOrig: (m) => m,
+      labelFix: (m) => m.replace(/goes/i, 'go'),
+      en: 'Use "go" (not "goes") with "I / you / we / they".',
+      hi: '"I / you / we / they" ke saath "go" lagta hai, "goes" nahi.',
+    },
+    {
+      regex: /\b(he|she|it)\s+don't\b/i,
+      replace: "$1 doesn't",
+      labelOrig: (m) => m,
+      labelFix: (m) => m.replace(/don't/i, "doesn't"),
+      en: 'Use "doesn\'t" (does not) with singular third-person subjects ("he / she / it").',
+      hi: '"He / she / it" ke saath "doesn\'t" use hota hai, "don\'t" nahi.',
+    },
+    {
+      regex: /\bmore\s+(better|faster|easier|stronger|smarter|cheaper)\b/i,
+      replace: '$1',
+      labelOrig: (m) => m,
+      labelFix: (m) => m.replace(/more\s+/i, ''),
+      en: 'Avoid double comparatives like "more better"; use the comparative form directly ("better").',
+      hi: '"More better/faster" double comparative hai; sirf "better/faster" bolein.',
+    },
+    {
+      regex: /\b(discuss|explain)\s+about\b/i,
+      replace: '$1',
+      labelOrig: (m) => m,
+      labelFix: (m) => m.replace(/\s+about/i, ''),
+      en: '"Discuss" and "explain" do not take "about" directly after them.',
+      hi: '"Discuss" aur "explain" ke turant baad "about" nahi lagate.',
+    },
+    {
+      regex: /\b(peoples|childrens|informations|advices|equipments)\b/i,
+      replace: (m) => ({
+        peoples: 'people', childrens: 'children', informations: 'information',
+        advices: 'advice', equipments: 'equipment',
+      }[m.toLowerCase()] || m),
+      labelOrig: (m) => m,
+      labelFix: (m) => ({
+        peoples: 'people', childrens: 'children', informations: 'information',
+        advices: 'advice', equipments: 'equipment',
+      }[m.toLowerCase()] || m),
+      en: 'This noun is already plural or uncountable in English—do not add "-s".',
+      hi: 'Yeh word English mein uncountable/irregular plural hai—iske aage "-s" nahi lagta.',
+    },
+    {
+      regex: /\b(yesterday|last week|last month|last year)\s+i\s+go\b/i,
+      replace: '$1 I went',
+      labelOrig: (m) => m,
+      labelFix: (m) => m.replace(/\bgo\b/i, 'went'),
+      en: 'Use past tense "went" when referring to a past time like "yesterday" or "last week".',
+      hi: '"Yesterday" ya "last week" ke saath past tense "went" use karein.',
+    },
+  ];
+
+  for (const r of rules) {
+    const match = corrected.match(r.regex);
+    if (match) {
+      const matchedStr = match[0];
+      corrected = corrected.replace(r.regex, r.replace as any);
+      issues.push({
+        original: r.labelOrig(matchedStr),
+        replacement: r.labelFix(matchedStr),
+        explanation: isEnglish ? r.en : r.hi,
+      });
+    }
+  }
+
+  // Capitalize first letter if lowercase
+  if (corrected.length > 0 && /^[a-z]/.test(corrected)) {
+    corrected = corrected.charAt(0).toUpperCase() + corrected.slice(1);
+  }
+
+  if (issues.length === 0) {
+    return { correctedText: corrected, mistakeCount: 0 };
+  }
+
+  return {
+    correctedText: corrected,
+    mistakeCount: issues.length,
+    grammarCorrection: {
+      hasMistake: true,
+      original: issues[0].original,
+      correction: issues[0].replacement,
+      explanationInRomanHindi: issues[0].explanation,
+    },
+    betterAlternative: corrected,
+  };
+}
+
+interface UserContext {
+  isQuestion: boolean;
+  needsHelp: boolean;
+  keywords: string[];
+  topicPhrase: string;
+  reasonMentioned: string;
+  stance: 'agree' | 'disagree' | 'neutral';
+  lastAIQuestion: string;
+  wordCount: number;
+}
+
+const STOP_WORDS = new Set([
+  'the', 'a', 'an', 'is', 'am', 'are', 'was', 'were', 'be', 'been', 'being',
+  'i', 'me', 'my', 'you', 'your', 'we', 'our', 'they', 'their', 'he', 'she', 'it', 'its',
+  'this', 'that', 'these', 'those', 'and', 'or', 'but', 'if', 'so', 'to', 'of', 'in', 'on',
+  'for', 'with', 'at', 'by', 'from', 'as', 'about', 'into', 'very', 'just', 'really',
+  'can', 'could', 'would', 'should', 'will', 'have', 'has', 'had', 'do', 'does', 'did',
+  'what', 'why', 'how', 'when', 'where', 'who', 'which', 'think', 'believe', 'feel',
+  'hai', 'hain', 'ho', 'hota', 'hoti', 'mein', 'me', 'ko', 'ka', 'ki', 'ke', 'se', 'par',
+  'aur', 'lekin', 'kyunki', 'toh', 'bhi', 'kya', 'kaise', 'kyun', 'mujhe', 'mera', 'meri',
+  'apne', 'aap', 'hum', 'yeh', 'woh', 'kar', 'karna', 'karta', 'karti', 'raha', 'rahi',
+]);
+
+function extractUserContext(
+  userText: string,
+  chatHistory: Array<{ role: 'user' | 'model'; content: string }>
+): UserContext {
+  const lower = userText.toLowerCase().trim();
+  const rawWords = userText
+    .replace(/[^\w\s'-]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+  const wordCount = rawWords.length;
+
+  const isQuestion =
+    userText.includes('?') ||
+    /^(what|why|how|when|where|can you|could you|tell me|explain|do you|should we|kya|kaise|kyun)\b/i.test(lower);
+
+  const needsHelp =
+    /\b(don't know|do not know|no idea|not sure|help me|give me an example|example please|samajh nahi|pata nahi)\b/i.test(
+      lower
+    );
+
+  const keywords = rawWords
+    .map((w) => w.toLowerCase())
+    .filter((w) => w.length >= 3 && !STOP_WORDS.has(w))
+    .filter((w, idx, arr) => arr.indexOf(w) === idx)
+    .slice(0, 6);
+
+  const reasonMatch = userText.match(/\b(?:because|since|as|kyunki)\s+(.{4,90})/i);
+  const reasonMentioned = reasonMatch ? reasonMatch[1].replace(/[.!?]+$/, '').trim() : '';
+
+  let stance: 'agree' | 'disagree' | 'neutral' = 'neutral';
+  if (/\b(disagree|against|wrong|not true|however|but|nahi|galat)\b/i.test(lower)) {
+    stance = 'disagree';
+  } else if (/\b(agree|support|true|right|definitely|yes|bilkul|sahi)\b/i.test(lower)) {
+    stance = 'agree';
+  }
+
+  const lastModel = [...chatHistory].reverse().find((m) => m.role === 'model');
+  const lastAIQuestion = lastModel?.content || '';
+
+  const topicPhrase =
+    keywords.length >= 2
+      ? keywords.slice(0, 3).join(', ')
+      : keywords[0] || rawWords.slice(0, Math.min(5, rawWords.length)).join(' ');
+
+  return {
+    isQuestion,
+    needsHelp,
+    keywords,
+    topicPhrase,
+    reasonMentioned,
+    stance,
+    lastAIQuestion,
+    wordCount,
+  };
 }
 
 // Fallback intelligent offline engine when Gemini API key is not supplied or offline
@@ -344,71 +605,19 @@ function generateIntelligentFallback(
     .join(' ');
   const turnCount = chatHistory.filter((m) => m.role === 'user').length;
 
-  // Pick the first candidate whose signature phrase has NOT been used in previous AI turns
   const pickNonRepeating = <T>(items: Array<{ signature: string; value: T }>): T => {
     const unused = items.find((item) => !previousModelText.includes(item.signature.toLowerCase()));
     return (unused || items[turnCount % items.length]).value;
   };
 
-  // Extract a short, clean snippet of the user's latest point for contextual reflection
   const cleanWords = userText.replace(/\s+/g, ' ').trim().split(' ');
   const userFocusSnippet = cleanWords.slice(0, Math.min(8, cleanWords.length)).join(' ');
+  const ctx = extractUserContext(userText, chatHistory);
 
-  // 1. Detect common grammar bugs across all inputs
-  let grammarCorrection: AIResponsePayload['grammarCorrection'] = undefined;
-  let betterAlternative: string | undefined = undefined;
-
-  if (lower.includes('myself ') && !lower.includes('by myself')) {
-    grammarCorrection = {
-      hasMistake: true,
-      original: userText.match(/myself\s+\w+/i)?.[0] || 'Myself ...',
-      correction: 'My name is ... / I am ...',
-      explanationInRomanHindi: isEnglish
-        ? 'In standard English, avoid starting your self-introduction with "Myself". Always say "My name is" or "I am".'
-        : 'Professional English mein "Myself" se introduction shuru nahi karte. Hamesha "My name is" ya "I am" use karein.',
-    };
-    betterAlternative = 'Hello, my name is Rohan and I am delighted to meet you.';
-  } else if (lower.includes('i am agree') || lower.includes("i'm agree")) {
-    grammarCorrection = {
-      hasMistake: true,
-      original: 'I am agree',
-      correction: 'I agree / I completely agree',
-      explanationInRomanHindi: isEnglish
-        ? '"Agree" is an active verb, so the auxiliary "am" is not needed. Simply say "I agree".'
-        : '"Agree" khud ek action verb hai, isliye "am" lagane ki zaroorat nahi hoti. Seedha boliye "I agree".',
-    };
-    betterAlternative = 'I totally agree with that perspective.';
-  } else if (lower.includes('revert back')) {
-    grammarCorrection = {
-      hasMistake: true,
-      original: 'revert back',
-      correction: 'revert / reply',
-      explanationInRomanHindi: isEnglish
-        ? '"Revert" already contains the meaning of returning, so "back" is redundant. Use "reply" or "revert".'
-        : '"Revert" ka matlab pehle se hi return hota hai, toh "back" lagana redundant hai.',
-    };
-    betterAlternative = 'I will reply to your email shortly.';
-  } else if (lower.includes('having') && (lower.includes('experience') || lower.includes('years'))) {
-    grammarCorrection = {
-      hasMistake: true,
-      original: 'I am having ... experience',
-      correction: 'I have ... of experience',
-      explanationInRomanHindi: isEnglish
-        ? 'To indicate experience, use simple present "I have", not the continuous form "I am having".'
-        : 'Experience batane ke liye continuous tense "having" nahi, simple present "have" use karte hain.',
-    };
-    betterAlternative = 'I have three years of relevant industry experience.';
-  } else if (lower.includes('did not went') || lower.includes("didn't went") || lower.includes('did not knew')) {
-    grammarCorrection = {
-      hasMistake: true,
-      original: "did not went",
-      correction: "did not go",
-      explanationInRomanHindi: isEnglish
-        ? 'After the past auxiliary "did", always use the base form of the verb (go, know), not the past form.'
-        : 'Past auxiliary "did" ke saath hamesha verb ki base form aati hai, second form nahi.',
-    };
-    betterAlternative = 'I did not go there yesterday.';
-  }
+  // 1. Run real grammar analysis on user's actual text
+  const grammarResult = analyzeUserGrammar(userText, isEnglish);
+  const grammarCorrection = grammarResult.grammarCorrection;
+  const betterAlternative = grammarResult.betterAlternative;
 
   // =========================================================================
   // SCENARIO 1: WRITING ASSISTANT (Dedicated Task Execution Engine)
@@ -613,103 +822,119 @@ Warm regards,
         .replace(/^(convert|translate|change|likho|bataiye|convert this hinglish into english|convert into english|translate into english)(\s+(this|the following|sentence|paragraph|text))?:?/i, '')
         .trim() || userText;
 
-      const translated = `I would like to kindly inform you that I have completed the assigned deliverables. Please review the attached document and let me know if any adjustments are required. I look forward to your valuable feedback.`;
+      // Phrase-level Hinglish -> natural English conversion on the user's actual text
+      const hinglishMap: Array<[RegExp, string]> = [
+        [/\bmaine\s+apna\s+kaam\s+complete\s+kar\s+liya\s+hai\b/gi, 'I have completed my work'],
+        [/\bmaine\s+apna\s+kaam\s+kar\s+liya\s+hai\b/gi, 'I have finished my work'],
+        [/\bmujhe\s+lagta\s+hai\s+ki\b/gi, 'I believe that'],
+        [/\bmujhe\s+lagta\s+hai\b/gi, 'I think'],
+        [/\bmujhe\s+chahiye\b/gi, 'I need'],
+        [/\bmujhe\s+batayein\b/gi, 'Please let me know'],
+        [/\baaj\s+kal\b/gi, 'nowadays'],
+        [/\bkal\s+main\b/gi, 'yesterday I'],
+        [/\bkyunki\b/gi, 'because'],
+        [/\blekin\b/gi, 'however'],
+        [/\bisliye\b/gi, 'therefore'],
+        [/\bbohot\s+achha\b/gi, 'very good'],
+        [/\bbohot\s+zyada\b/gi, 'very much'],
+        [/\bapna\s+kaam\b/gi, 'my work'],
+        [/\bkar\s+liya\s+hai\b/gi, 'have completed'],
+        [/\bkar\s+raha\s+hoon\b/gi, 'am doing'],
+        [/\bja\s+raha\s+hoon\b/gi, 'am going'],
+        [/\bmain\b/gi, 'I'],
+        [/\bmera\b/gi, 'my'],
+        [/\baapka\b/gi, 'your'],
+        [/\bchahiye\b/gi, 'is needed'],
+        [/\bjaldi\b/gi, 'quickly'],
+        [/\bsamay\b/gi, 'time'],
+        [/\bpaise\b/gi, 'money'],
+      ];
+
+      let converted = candidate;
+      for (const [pattern, replacement] of hinglishMap) {
+        converted = converted.replace(pattern, replacement);
+      }
+      converted = analyzeUserGrammar(converted, true).correctedText;
+      if (!/[.!?]$/.test(converted)) converted += '.';
 
       return {
         displayText: isEnglish
-          ? "I have converted your Hinglish input into natural, polished English. Below is the clean, professional version ready for use in business and academic environments."
-          : "Maine aapke Hinglish text ko natural aur professional English mein convert kar diya hai! Neeche clean, high-impact translation ready to copy hai.",
-        speechText: isEnglish
-          ? "Here is your translated professional English output ready to copy."
-          : "Aapka professional English translation ready hai, aap copy kar sakte hain.",
+          ? `I converted your text into natural English: "${converted}"`
+          : `Maine aapke Hinglish text ko natural English mein convert kar diya hai: "${converted}"`,
+        speechText: converted,
         writingOutput: {
           type: 'rewrite',
-          title: 'Hinglish to Professional English Conversion',
-          content: translated,
+          title: 'Hinglish to Natural English Conversion',
+          content: converted,
           originalText: candidate,
-          correctedVersion: translated,
-          improvedVersion: `Furthermore, please be advised that all preliminary milestones have been successfully fulfilled in alignment with your specifications.`,
+          correctedVersion: converted,
+          improvedVersion: converted,
           structureImprovements: [
-            'Replaced literal word-by-word translation with idiomatic English phrasing.',
-            'Removed awkward regional expressions and replaced them with standard international terminology.',
-            'Preserved your core intended message with polite, executive sentence structure.'
+            'Converted Roman Hindi connectors and phrases directly from your input.',
+            'Applied English subject-verb agreement and clean punctuation.',
           ]
         },
         communicationTip: isEnglish
-          ? 'Translation Tip: Avoid word-for-word translation from Hindi. Focus on the core communicative intent and express it with natural English collocations.'
-          : 'Translation Tip: Hindi se word-by-word translate mat karein; natural English expressions use karein.',
+          ? 'Translation Tip: Translate complete ideas rather than word-for-word from Hindi.'
+          : 'Translation Tip: Hindi se word-by-word translate karne ke bajay poora idea natural English mein bolein.',
         vocabularySpotlight: [
-          { word: 'Deliverable', meaningInRomanHindi: 'Karya ka nateeja / Submission', example: 'The team finalized all scheduled deliverables on time.' },
-          { word: 'Adjustments', meaningInRomanHindi: 'Aavashyak badlav', example: 'Please let me know if any adjustments are needed.' }
+          { word: 'Therefore', meaningInRomanHindi: 'Isliye / Is kaaran', example: 'The deadline moved up; therefore, we prioritized testing.' },
         ],
         baoEmotion: 'celebrating',
         suggestedQuickReplies: [
           'Make it more formal',
           'Make it casual and friendly',
-          'Explain the vocabulary choices'
+          'Explain the grammar changes'
         ]
       };
     }
 
-    // 1E. GRAMMAR CORRECTION & PROOFREADING (e.g. "Correct my grammar", "Fix grammar")
+    // 1E. GRAMMAR CORRECTION & PROOFREADING
     if (lower.includes('grammar') || lower.includes('correct') || lower.includes('fix') || lower.includes('mistake') || lower.includes('proofread')) {
       const candidate = userText
         .replace(/^(correct my grammar|check my grammar|fix my grammar|correct this|proofread this|find mistakes)(\s+(in this|in the following|sentence|paragraph|text))?:?/i, '')
         .trim() || userText;
 
-      const corrected = candidate
-        .replace(/myself\s+(\w+)/gi, 'My name is $1')
-        .replace(/i am agree/gi, 'I agree')
-        .replace(/revert back/gi, 'reply')
-        .replace(/i am having/gi, 'I have')
-        .replace(/did not went/gi, 'did not go')
-        .replace(/did not knew/gi, 'did not know')
-        .replace(/prepone/gi, 'move forward')
-        .replace(/pass out/gi, 'graduate');
-
-      const polished = `I would like to affirm that ${corrected.charAt(0).toLowerCase() + corrected.slice(1)}. This revised formulation ensures utmost precision and professional clarity.`;
+      const candidateAnalysis = analyzeUserGrammar(candidate, isEnglish);
+      const corrected = candidateAnalysis.correctedText;
+      const foundIssues = candidateAnalysis.mistakeCount > 0;
 
       return {
-        displayText: isEnglish
-          ? "I have thoroughly proofread your text. Below you will find the corrected version with all grammatical errors rectified, alongside a polished professional alternative ready to copy."
-          : "Maine aapke text ko thoroughly proofread kar diya hai! Neeche corrected version aur ek polished professional version ready to copy hai.",
-        speechText: isEnglish
-          ? "Here is your corrected text with detailed grammar notes and an improved version."
-          : "Aapka grammar correction ready hai. Aap copy kar sakte hain.",
+        displayText: foundIssues
+          ? isEnglish
+            ? `I checked your text and fixed ${candidateAnalysis.mistakeCount} grammar issue(s). Corrected version: "${corrected}"`
+            : `Maine aapke text mein ${candidateAnalysis.mistakeCount} grammar mistake(s) fix ki hain. Sahi sentence: "${corrected}"`
+          : isEnglish
+          ? `Your sentence ("${corrected}") is grammatically sound! Below is the cleaned version ready to copy.`
+          : `Aapka sentence ("${corrected}") grammatically sahi hai! Neeche clean version copy karne ke liye ready hai.`,
+        speechText: corrected,
         writingOutput: {
           type: 'correction',
-          title: 'Grammar Correction & Structural Proofreading',
+          title: 'Grammar Correction & Proofreading',
           content: corrected,
           originalText: candidate,
           correctedVersion: corrected,
-          improvedVersion: polished,
-          structureImprovements: [
-            'Fixed subject-verb agreement and eliminated auxiliary verb redundancies.',
-            'Standardized tense consistency across clauses.',
-            'Punctuation adjusted for seamless readability.'
-          ]
+          improvedVersion: corrected,
+          structureImprovements: foundIssues
+            ? [
+                `Fixed: "${candidateAnalysis.grammarCorrection?.original}" → "${candidateAnalysis.grammarCorrection?.correction}"`,
+                candidateAnalysis.grammarCorrection?.explanationInRomanHindi || 'Standardized tense and agreement.',
+              ]
+            : ['Verified subject-verb agreement, tense consistency, and capitalization on your input.'],
         },
-        grammarCorrection: grammarCorrection || {
-          hasMistake: true,
-          original: 'Grammar & phrasing slip identified',
-          correction: corrected,
-          explanationInRomanHindi: isEnglish
-            ? 'Ensure verbs agree in tense and avoid redundant modifiers.'
-            : 'Tense consistency aur active verbs use karein.'
-        },
-        betterAlternative: polished,
+        grammarCorrection: candidateAnalysis.grammarCorrection,
+        betterAlternative: corrected,
         communicationTip: isEnglish
-          ? 'Proofreading Tip: Always read your written text out loud. If you stumble during reading, that sentence needs structural simplification.'
-          : 'Proofreading Tip: Apne draft ko ek baar bolkar padhein; jahan rukawat lage wahan sentence ko chota karein.',
+          ? 'Proofreading Tip: Read your sentence aloud to check if verbs and tenses stay consistent.'
+          : 'Proofreading Tip: Apne sentence ko bolkar padhein taaki verb aur tense ki galti turant pakad aaye.',
         vocabularySpotlight: [
-          { word: 'Precision', meaningInRomanHindi: 'Sateekta / Yatharthata', example: 'Written communication requires clarity and precision.' },
-          { word: 'Formulation', meaningInRomanHindi: 'Kathan / Rachna', example: 'This revised formulation is much more professional.' }
+          { word: 'Consistency', meaningInRomanHindi: 'Sthirta / Ek jaise rehna', example: 'Tense consistency makes writing clear.' },
         ],
-        baoEmotion: 'celebrating',
+        baoEmotion: foundIssues ? 'encouraging' : 'celebrating',
         suggestedQuickReplies: [
           'Make it more professional',
-          'Make it more concise',
-          'Explain the grammar rules'
+          'Make it shorter',
+          'Explain why that was wrong'
         ]
       };
     }
@@ -720,40 +945,53 @@ Warm regards,
         .replace(/^(rewrite|make it professional|make this professional|polish|rephrase|make it polite)(\s+(this|the following|paragraph|sentence|text))?:?/i, '')
         .trim() || userText;
 
-      const improved = `I am writing to formally communicate that ${candidate.charAt(0).toLowerCase() + candidate.slice(1)}. We are dedicated to ensuring high standards of execution and seamless alignment with all strategic objectives.`;
+      let polished = analyzeUserGrammar(candidate, true).correctedText;
+      const casualReplacements: Array<[RegExp, string]> = [
+        [/\bwanna\b/gi, 'would like to'],
+        [/\bgonna\b/gi, 'going to'],
+        [/\bgotta\b/gi, 'need to'],
+        [/\basap\b/gi, 'at your earliest convenience'],
+        [/\bfast\b/gi, 'promptly'],
+        [/\bfix\b/gi, 'resolve'],
+        [/\btell me\b/gi, 'please let me know'],
+        [/\bgive me\b/gi, 'could you please provide'],
+        [/\bwe need to\b/gi, 'it is important that we'],
+        [/\bsorry for\b/gi, 'I sincerely apologize for'],
+        [/\bthanks\b/gi, 'thank you'],
+      ];
+      for (const [pat, rep] of casualReplacements) {
+        polished = polished.replace(pat, rep);
+      }
+      if (!/[.!?]$/.test(polished)) polished += '.';
 
       return {
         displayText: isEnglish
-          ? "I have rewritten your text into a polished, executive-standard composition. The phrasing has been elevated with active verbs, seamless clause transitions, and a confident tone. Click 'Copy Content' below to use it."
-          : "Maine aapke text ko executive-level professional English mein rewrite kar diya hai! Tone confident aur respectful hai. Aap neeche 'Copy Content' button se directly copy kar sakte hain.",
-        speechText: isEnglish
-          ? "Here is your complete professional rewrite, polished and ready to copy."
-          : "Aapka professional rewrite ready hai, aap copy kar sakte hain.",
+          ? `Here is your polished professional rewrite: "${polished}"`
+          : `Yeh lijiye aapke text ka polished professional version: "${polished}"`,
+        speechText: polished,
         writingOutput: {
           type: 'rewrite',
-          title: 'Executive Professional Rewrite',
-          content: improved,
+          title: 'Professional Rewrite',
+          content: polished,
           originalText: candidate,
-          correctedVersion: candidate,
-          improvedVersion: improved,
+          correctedVersion: polished,
+          improvedVersion: polished,
           structureImprovements: [
-            'Replaced informal colloquial expressions with high-impact professional vocabulary.',
-            'Eliminated passive qualifiers to project confidence and authority.',
-            'Strengthened the core message with an assertive, polished conclusion.'
+            'Upgraded informal phrases into polite, workplace-ready wording while keeping your exact meaning.',
+            'Checked grammar and sentence punctuation.',
           ]
         },
         communicationTip: isEnglish
-          ? 'Tone Mastery: Professional English balances directness with courtesy. State your core message upfront and support it with polite context.'
-          : 'Tone Tip: Professional writing mein directness aur politeness ka balance banayein.',
+          ? 'Tone Mastery: Replace direct imperatives ("tell me", "give me") with polite modals ("could you please...").'
+          : 'Tone Tip: "Tell me" ya "Give me" ki jagah "Could you please..." use karne se tone polite lagti hai.',
         vocabularySpotlight: [
-          { word: 'Alignment', meaningInRomanHindi: 'Samanjasya / Ek disha mein kaam karna', example: 'Our objectives remain in complete alignment with leadership priorities.' },
-          { word: 'Dedicated', meaningInRomanHindi: 'Samarpit', example: 'We are dedicated to delivering exceptional results.' }
+          { word: 'Promptly', meaningInRomanHindi: 'Samay par / Turant', example: 'We will resolve the issue promptly.' },
         ],
         baoEmotion: 'celebrating',
         suggestedQuickReplies: [
           'Make it shorter and more direct',
-          'Make it softer and more collaborative',
-          'Turn this into bullet points'
+          'Make it softer and friendlier',
+          'Turn this into an email'
         ]
       };
     }
@@ -762,35 +1000,40 @@ Warm regards,
     if (lower.includes('shorter') || lower.includes('concise') || lower.includes('summarize') || lower.includes('shorten') || lower.includes('brief')) {
       const candidate = userText
         .replace(/^(make it shorter|make this shorter|summarize|shorten|make it concise|make this more concise|brief version)(\s+(this|the following|text|paragraph))?:?/i, '')
-        .trim() || 'your original text';
+        .trim() || userText;
 
-      const shortened = `Here is the concise, direct version:\n\n"${candidate.split(' ').slice(0, Math.min(15, candidate.split(' ').length)).join(' ')}${candidate.split(' ').length > 15 ? '..."' : '"'}\n\nRevised Version:\nI am pleased to inform you that the matter has been addressed promptly. Please feel free to reach out for any further clarification.`;
+      const concise = analyzeUserGrammar(
+        candidate
+          .replace(/\b(i am writing to (?:let you know|inform you) that|please be advised that|in order to|basically|actually|kindly note that)\b/gi, '')
+          .replace(/\s+/g, ' ')
+          .trim(),
+        true
+      ).correctedText;
 
       return {
         displayText: isEnglish
-          ? "I have condensed your text into a crisp, reader-friendly version. Unnecessary filler phrases have been removed and core meaning preserved."
-          : "Maine aapke text ko short aur crisp bana diya hai. Filler words hata diye hain aur meaning preserve ki gayi hai.",
-        speechText: isEnglish ? "Here is your shorter, concise version." : "Aapka concise version ready hai.",
+          ? `Condensed version of your text: "${concise}"`
+          : `Aapke text ka short aur crisp version: "${concise}"`,
+        speechText: concise,
         writingOutput: {
           type: 'rewrite',
           title: 'Concise & Direct Rewrite',
-          content: shortened,
+          content: concise,
           originalText: candidate,
-          correctedVersion: shortened,
+          correctedVersion: concise,
           structureImprovements: [
-            'Removed redundant filler phrases and repetitive clauses.',
-            'Retained the core message with maximum clarity.',
-            'Restructured for scannable, impactful reading.'
+            'Removed filler phrases (such as "I am writing to let you know that", "basically", "in order to") from your text.',
+            'Preserved your exact core message.',
           ]
         },
         communicationTip: isEnglish
-          ? 'Conciseness Rule: Every word should earn its place. If a sentence can say the same thing with fewer words — always choose fewer.'
-          : 'Conciseness Tip: Har word ka apna purpose hona chahiye. Unnecessary words hatakar clarity aur confidence badhta hai.',
+          ? 'Conciseness Rule: Cut filler openers and state your main request directly.'
+          : 'Conciseness Tip: Lambe filler openers hatakar seedha main baat bolein.',
         vocabularySpotlight: [
-          { word: 'Concise', meaningInRomanHindi: 'Sankshipt / Thoda lekin powerful', example: 'A concise email is more impactful than a lengthy one.' }
+          { word: 'Concise', meaningInRomanHindi: 'Sankshipt / Short aur clear', example: 'A concise message gets faster replies.' }
         ],
         baoEmotion: 'celebrating',
-        suggestedQuickReplies: ['Now make it more detailed', 'Write a 1-line summary', 'Write an elevator pitch version']
+        suggestedQuickReplies: ['Make it more formal', 'Turn this into an email', 'Explain what was trimmed']
       };
     }
 
@@ -1014,20 +1257,25 @@ Sincerely,
           },
         ],
         gdEvaluation: {
-          clarityRating: lower.length > 25 ? 'Strong' : 'Average',
+          clarityRating: ctx.wordCount >= 10 && grammarResult.mistakeCount === 0 ? 'Strong' : ctx.wordCount >= 5 ? 'Average' : 'Needs Improvement',
           reasoningRating:
-            lower.includes('because') || lower.includes('reason') || lower.includes('since') || lower.includes('however')
+            ctx.reasonMentioned || lower.includes('because') || lower.includes('reason') || lower.includes('since') || lower.includes('however')
               ? 'Strong'
               : 'Needs Improvement',
           strongPoints: [
-            `Directly engaged with the discussion around "${userFocusSnippet}".`,
+            ctx.wordCount < 5
+              ? `Responded concisely ("${userFocusSnippet}"), though more detail is needed.`
+              : `Directly addressed "${ctx.reasonMentioned || ctx.topicPhrase || userFocusSnippet}" in the discussion.`,
             userDisagreed || addressedVikram || addressedAnanya
               ? 'Demonstrated active listening by responding directly to peer viewpoints.'
-              : 'Kept the argument focused on the core topic.',
+              : 'Kept the argument relevant to the group discussion topic.',
           ],
           weakPoints: [
-            lower.length < 40
-              ? 'Try expanding your point with a concrete example or real-world impact.'
+            ...(grammarResult.grammarCorrection
+              ? [`Grammar slip detected: "${grammarResult.grammarCorrection.original}" → "${grammarResult.grammarCorrection.correction}".`]
+              : []),
+            ctx.wordCount < 10
+              ? 'Expand your turn to at least 12–15 words with a concrete reason ("because...") or example.'
               : 'Anticipate edge cases (cost, infrastructure, or accountability) before peers raise them.',
           ],
           counterArgument: roundData.challenger,
@@ -1036,6 +1284,8 @@ Sincerely,
             : 'Try: "Automated tools content scale kar sakte hain, lekin mentorship aur accountability ke liye human educators essential rehte hain."',
         },
         communicationTip: roundData.tip,
+        grammarCorrection,
+        betterAlternative,
         vocabularySpotlight: [
           { word: 'Mentorship', meaningInRomanHindi: 'Margdarshan / Sahyog', example: 'Human mentorship inspires lifelong curiosity.' },
           { word: 'Accountability', meaningInRomanHindi: 'Jawabdehi / Zimmedari', example: 'Clear accountability is essential in education.' },
@@ -1102,10 +1352,21 @@ Sincerely,
         { name: 'Ananya (Analyst)', role: 'Data & Policy Dimension', avatar: '👩‍💼', text: generalRound.analyst },
       ],
       gdEvaluation: {
-        clarityRating: lower.length > 30 ? 'Strong' : 'Average',
-        reasoningRating: lower.includes('because') || lower.includes('however') || lower.includes('for example') ? 'Strong' : 'Needs Improvement',
-        strongPoints: [`Presented a clear stance around "${userFocusSnippet}".`],
-        weakPoints: ['Support your claim with a concrete example, statistic, or implementation step.'],
+        clarityRating: ctx.wordCount >= 10 && grammarResult.mistakeCount === 0 ? 'Strong' : ctx.wordCount >= 5 ? 'Average' : 'Needs Improvement',
+        reasoningRating: ctx.reasonMentioned || lower.includes('because') || lower.includes('however') || lower.includes('for example') ? 'Strong' : 'Needs Improvement',
+        strongPoints: [
+          ctx.wordCount < 5
+            ? `Shared a brief point ("${userFocusSnippet}").`
+            : `Presented a clear stance around "${ctx.reasonMentioned || ctx.topicPhrase || userFocusSnippet}".`,
+        ],
+        weakPoints: [
+          ...(grammarResult.grammarCorrection
+            ? [`Grammar slip detected: "${grammarResult.grammarCorrection.original}" → "${grammarResult.grammarCorrection.correction}".`]
+            : []),
+          ctx.wordCount < 10
+            ? 'Add a clear reason or real-world example to make your GD point persuasive.'
+            : 'Support your claim with a concrete example, statistic, or implementation step.',
+        ],
         counterArgument: generalRound.challenger,
         howToExpressBetter: isEnglish
           ? 'Try: "While transitional challenges are real, targeted pilot programs and transparent safeguards can turn this into sustainable progress."'
@@ -1114,6 +1375,8 @@ Sincerely,
       communicationTip: isEnglish
         ? 'GD Power Move: Use bridging phrases like "Building on Ananya’s point..." or "To address Vikram’s concern..." to show active listening.'
         : 'GD Tip: "Building on Ananya’s point" ya "To address Vikram’s concern" bolkar active listening dikhayein.',
+      grammarCorrection,
+      betterAlternative,
       vocabularySpotlight: [
         { word: 'Oversight', meaningInRomanHindi: 'Nigrani / Supervision', example: 'Independent oversight builds public trust.' },
         { word: 'Equilibrium', meaningInRomanHindi: 'Santulan / Sthirta', example: 'Policy must strike an equilibrium between speed and safety.' },
@@ -1128,32 +1391,75 @@ Sincerely,
   }
 
   // =========================================================================
-  // SCENARIO 3: CUSTOM TOPIC / EXTEMPORE PRACTICE (Progressive, Non-Repeating)
+  // SCENARIO 3: CUSTOM TOPIC / EXTEMPORE PRACTICE (Listens & Adapts to User)
   // =========================================================================
   if (customTopic || scenarioId === 'custom_topic') {
     const topicName = customTopic || 'your selected topic';
+    const userPoint = ctx.reasonMentioned || ctx.topicPhrase || userFocusSnippet;
+
+    if (ctx.needsHelp) {
+      const helpMsg = isEnglish
+        ? `No problem! On "${topicName}", you can start with one simple point—for example: "I think ${topicName} is important today because it changes how people work and learn." Want to try putting that in your own words?`
+        : `Koi baat nahi! "${topicName}" par aap ek simple line se start kar sakte hain: "Mere hisaab se ${topicName} aaj kal zaroori hai kyunki yeh humare kaam aur seekhne ke tareeke ko badal raha hai." Aap apne words mein try karenge?`;
+      return {
+        displayText: helpMsg,
+        speechText: helpMsg,
+        grammarCorrection,
+        betterAlternative: betterAlternative || `In my view, ${topicName} plays an important role in everyday life because it saves time and creates new opportunities.`,
+        communicationTip: isEnglish
+          ? 'Starter Formula: State your opinion ("I believe..."), add "because...", and give one quick example.'
+          : 'Starter Formula: Pehle apna opinion bolein ("I believe..."), phir "because..." lagakar ek reason dein.',
+        baoEmotion: 'encouraging',
+        suggestedQuickReplies: [
+          `I think ${topicName} is useful because it saves time.`,
+          `One challenge with ${topicName} is that people over-depend on it.`,
+          `In my daily life, I see ${topicName} affecting students and workers.`,
+        ],
+      };
+    }
+
+    if (ctx.isQuestion) {
+      const answerMsg = isEnglish
+        ? `To answer your question about ${topicName}: what matters most is how people use it in real life—focusing on practical benefits like saving time while avoiding downsides like over-dependence. Based on "${userPoint}", what is your own view on that?`
+        : `Aapke sawal ka jawab yeh hai: ${topicName} mein sabse zaroori baat iska practical impact hai—ek taraf time aur effort bachta hai, doosri taraf over-dependence ka risk rehta hai. "${userPoint}" ke context mein aapka kya manna hai?`;
+      return {
+        displayText: answerMsg,
+        speechText: answerMsg,
+        grammarCorrection,
+        betterAlternative: betterAlternative || `I see both benefits and risks in ${topicName}, depending on how responsibly we use it.`,
+        communicationTip: isEnglish
+          ? 'Conversation Tip: After asking a question, share your own 1-sentence opinion to keep the dialogue flowing.'
+          : 'Conversation Tip: Sawal poochne ke baad apna 1-line opinion bhi share karein.',
+        baoEmotion: 'curious',
+        suggestedQuickReplies: [
+          `I think the benefits outweigh the risks when used responsibly.`,
+          `For me, the biggest concern in ${topicName} is cost and access.`,
+        ],
+      };
+    }
+
     const nextPrompt = pickNonRepeating([
       {
         signature: 'everyday lives',
         value: {
           q: isEnglish
-            ? `You raised an interesting angle on "${userFocusSnippet}". Looking closer at ${topicName}, how does it affect ordinary people's everyday lives right now?`
-            : `Aapne "${userFocusSnippet}" par achha angle rakha. ${topicName} aaj kal aam logo ki everyday life ko kis tarah affect kar raha hai?`,
+            ? `You highlighted "${userPoint}". Connecting that to ${topicName}, how does it affect ordinary people's everyday lives right now?`
+            : `Aapne "${userPoint}" ki baat ki. ${topicName} mein yeh cheez aam logo ki everyday life ko aaj kal kaise affect karti hai?`,
           tip: isEnglish
-            ? 'Extempore Tip: Anchor abstract ideas with a concrete everyday example so listeners immediately relate.'
-            : 'Extempore Tip: Abstract ideas ko ek daily-life example se jodein taaki listener turant connect kare.',
-          vocab: { word: 'Tangible', meaningInRomanHindi: 'Thos / Jo saaf dikhe', example: `We can see tangible changes from ${topicName}.` },
+            ? 'Extempore Tip: Anchor your point about "' + userPoint + '" with one concrete everyday example.'
+            : 'Extempore Tip: "' + userPoint + '" wale point ko ek daily-life example se jodein.',
+          vocab: { word: 'Tangible', meaningInRomanHindi: 'Thos / Jo saaf dikhe', example: `We can see tangible effects of ${topicName} every day.` },
         },
       },
       {
         signature: 'biggest obstacle',
         value: {
           q: isEnglish
-            ? `That makes sense regarding "${userFocusSnippet}". On the flip side, what do you think is the biggest obstacle or risk holding back progress in ${topicName}?`
-            : `"${userFocusSnippet}" samajh aaya. Doosri taraf, aapke hisaab se ${topicName} mein sabse bada obstacle ya risk kya hai?`,
+            ? `Since you mentioned "${userPoint}", what do you think is the biggest obstacle or downside we need to solve in ${topicName}?`
+            : `Jaise aapne "${userPoint}" kaha, aapke hisaab se ${topicName} mein sabse bada obstacle ya downside kya hai jo solve hona chahiye?`,
           tip: isEnglish
-            ? 'Structure Tip: Use contrast connectors like "On the other hand" or "However" to show balanced thinking.'
-            : 'Structure Tip: Balanced thinking dikhane ke liye "On the other hand" ya "However" jaise connectors use karein.',
+            ? 'Structure Tip: Use "However" or "On the other hand" when introducing a challenge.'
+            : 'Structure Tip: Challenge batate waqt "However" ya "On the other hand" use karein.',
           vocab: { word: 'Bottleneck', meaningInRomanHindi: 'Rukawat / Badha', example: `Lack of awareness is a major bottleneck in ${topicName}.` },
         },
       },
@@ -1161,24 +1467,24 @@ Sincerely,
         signature: 'personal experience',
         value: {
           q: isEnglish
-            ? `Good point about "${userFocusSnippet}". Have you personally experienced or observed a real-life situation connected to ${topicName}? Walk me through it.`
-            : `"${userFocusSnippet}" achha point hai. Kya aapne kabhi personally ${topicName} se judi koi real-life situation experience ya observe ki hai?`,
+            ? `Going deeper into "${userPoint}", have you personally experienced or seen a real situation involving ${topicName}?`
+            : `"${userPoint}" par aur baat karein—kya aapne personally ${topicName} se judi koi real situation experience ya dekhi hai?`,
           tip: isEnglish
-            ? 'Storytelling Tip: Personal stories make your English sound natural and engaging—focus on what happened and what you learned.'
-            : 'Storytelling Tip: Personal stories bolne se English natural lagti hai—kya hua aur aapne kya seekha, yeh batayein.',
-          vocab: { word: 'Firsthand', meaningInRomanHindi: 'Khud anubhav kiya hua', example: 'I witnessed the impact firsthand last year.' },
+            ? 'Storytelling Tip: Briefly share what happened and what you learned from it.'
+            : 'Storytelling Tip: Short mein batayein kya hua aur aapne usse kya seekha.',
+          vocab: { word: 'Firsthand', meaningInRomanHindi: 'Khud anubhav kiya hua', example: 'I experienced that challenge firsthand.' },
         },
       },
       {
         signature: 'one practical change',
         value: {
           q: isEnglish
-            ? `Following up on "${userFocusSnippet}", if you could recommend one practical change or solution for ${topicName} over the next 5 years, what would it be and why?`
-            : `"${userFocusSnippet}" ke aage, agar aapko agle 5 saalon mein ${topicName} ke liye ek practical change suggest karna ho, toh woh kya hoga?`,
+            ? `Building on "${userPoint}", if you could make one practical change in ${topicName} over the next 5 years, what would it be?`
+            : `"${userPoint}" ke base par, agar aapko agle 5 saalon mein ${topicName} mein ek practical change lana ho, toh woh kya hoga?`,
           tip: isEnglish
-            ? 'Closing Tip: End strong by stating a clear action or recommendation ("Therefore, I believe we should...").'
-            : 'Closing Tip: Apni baat ek clear recommendation par khatam karein ("Therefore, I believe we should...").',
-          vocab: { word: 'Sustainable', meaningInRomanHindi: 'Lambe samay tak tikne wala', example: 'We need a sustainable long-term strategy.' },
+            ? 'Closing Tip: Finish with a clear recommendation ("Therefore, we should...").'
+            : 'Closing Tip: Apni baat ek clear solution par khatam karein ("Therefore, we should...").',
+          vocab: { word: 'Sustainable', meaningInRomanHindi: 'Lambe samay tak tikne wala', example: 'We need a sustainable solution.' },
         },
       },
     ]);
@@ -1187,14 +1493,14 @@ Sincerely,
       displayText: nextPrompt.q,
       speechText: nextPrompt.q,
       grammarCorrection,
-      betterAlternative: betterAlternative || `From my perspective, ${topicName} requires both practical awareness and thoughtful execution.`,
+      betterAlternative: betterAlternative || `From my perspective, ${userPoint} is a key reason why ${topicName} matters today.`,
       communicationTip: nextPrompt.tip,
       vocabularySpotlight: [nextPrompt.vocab],
       baoEmotion: grammarCorrection ? 'encouraging' : 'curious',
       suggestedQuickReplies: [
-        `One real-life example I noticed recently is...`,
-        `The biggest challenge here is balancing cost and quality.`,
-        `In the next five years, I think we should focus on...`,
+        `A real-life example of ${ctx.keywords[0] || topicName} I noticed is...`,
+        `The main challenge with ${ctx.keywords[0] || topicName} is balancing cost and quality.`,
+        `Over the next five years, we should focus on practical training.`,
       ],
     };
   }
@@ -1203,11 +1509,48 @@ Sincerely,
   // SCENARIO 4: PROFESSIONAL COMMUNICATION (Non-Repeating, Context-Aware)
   // =========================================================================
   if (scenarioId === 'professional_comm') {
-    const isInterviewPrep = lower.includes('interview') || lower.includes('introduce');
-    const isClient = lower.includes('client') || lower.includes('presentation') || lower.includes('stakeholder');
+    const userPoint = ctx.reasonMentioned || ctx.topicPhrase || userFocusSnippet;
+    const isInterviewPrep = lower.includes('interview') || lower.includes('introduce') || lower.includes('role') || lower.includes('experience');
+    const isClient = lower.includes('client') || lower.includes('presentation') || lower.includes('stakeholder') || lower.includes('customer');
+    const isDelayOrIssue = lower.includes('delay') || lower.includes('bug') || lower.includes('problem') || lower.includes('blocker') || lower.includes('late') || lower.includes('issue');
+
+    if (ctx.isQuestion) {
+      const qReply = isEnglish
+        ? `Good question about "${userPoint}". In workplace English, keep it direct and polite: state the status first, explain the reason briefly, and propose the next step. How would you phrase that update to your manager?`
+        : `"${userPoint}" par achha sawal hai. Workplace English mein pehle clear status batayein, phir short reason aur next step. Aap apne manager ko yeh update kaise bolenge?`;
+      return {
+        displayText: qReply,
+        speechText: qReply,
+        grammarCorrection,
+        betterAlternative: betterAlternative || 'I want to share a quick status update and align on our next steps.',
+        communicationTip: isEnglish
+          ? 'Workplace Tip: Always pair a problem with a proposed solution or timeline.'
+          : 'Workplace Tip: Problem ke saath hamesha apna proposed solution ya timeline bhi batayein.',
+        baoEmotion: 'curious',
+        suggestedQuickReplies: [
+          'The task is 80% complete, and I will share the final version by 5 PM.',
+          'We hit a small dependency, so I aligned with the backend team for tomorrow.',
+        ],
+      };
+    }
 
     const profTurn = pickNonRepeating(
-      isInterviewPrep
+      isDelayOrIssue
+        ? [
+            {
+              signature: 'mitigate it',
+              value: {
+                q: isEnglish
+                  ? `You mentioned "${userPoint}". When reporting an issue or delay at work, stakeholders immediately ask for the recovery plan—how will you mitigate it and by when?`
+                  : `Aapne "${userPoint}" bataya. Office mein jab koi issue ya delay ho, toh manager recovery plan poochte hain—aap isse kab tak aur kaise resolve karenge?`,
+                replies: [
+                  'I have isolated the root cause and expect to deploy the fix by tomorrow afternoon.',
+                  'To stay on schedule, I can prioritize the core module first.',
+                ],
+              },
+            },
+          ]
+        : isInterviewPrep
         ? [
             {
               signature: 'measurable impact',
@@ -1329,11 +1672,48 @@ Sincerely,
   // SCENARIO 5: DAILY SPEAKING (Progressive, Non-Repeating)
   // =========================================================================
   if (scenarioId === 'daily_speaking') {
+    const userPoint = ctx.reasonMentioned || ctx.topicPhrase || userFocusSnippet;
+    const isStressedOrExam = lower.includes('exam') || lower.includes('nervous') || lower.includes('stress') || lower.includes('tired') || lower.includes('busy') || lower.includes('worried');
     const isRoutine = lower.includes('morning') || lower.includes('wake') || lower.includes('routine');
-    const isHobby = lower.includes('hobby') || lower.includes('music') || lower.includes('read') || lower.includes('sport') || lower.includes('cricket') || lower.includes('fitness');
+    const isHobby = lower.includes('hobby') || lower.includes('music') || lower.includes('read') || lower.includes('sport') || lower.includes('cricket') || lower.includes('fitness') || lower.includes('movie') || lower.includes('cook');
+
+    if (ctx.isQuestion) {
+      const qReply = isEnglish
+        ? `Thanks for asking! Around "${userPoint}", keeping things simple and steady works best—even 15 minutes of daily practice makes a big difference. What part of that has been on your mind today?`
+        : `Achha sawal hai! "${userPoint}" ke baare mein roz thoda-thoda consistent rehna sabse zyada help karta hai. Aapke liye aaj kal isme sabse zaroori kya hai?`;
+      return {
+        displayText: qReply,
+        speechText: qReply,
+        grammarCorrection,
+        betterAlternative: betterAlternative || `I have been thinking about ${userPoint} and want to stay consistent.`,
+        communicationTip: isEnglish
+          ? 'Fluency Tip: Keep sentences natural and conversational—short, clear sentences beat complex ones.'
+          : 'Fluency Tip: Simple aur natural sentences bolein; flow sabse important hai.',
+        baoEmotion: 'happy',
+        suggestedQuickReplies: [
+          'I am trying to stay consistent with my daily schedule.',
+          'Honestly, managing time between work and rest is tricky.',
+        ],
+      };
+    }
 
     const dailyTurn = pickNonRepeating(
-      isRoutine
+      isStressedOrExam
+        ? [
+            {
+              signature: 'calm or organized',
+              value: {
+                q: isEnglish
+                  ? `Dealing with "${userPoint}" can definitely feel intense. What is helping you stay calm or organized right now, and which part feels toughest?`
+                  : `"${userPoint}" ke time thoda pressure feel hona natural hai. Abhi aap khud ko calm aur organized rakhne ke liye kya kar rahe hain, aur kaunsa part sabse tough lag raha hai?`,
+                replies: [
+                  'Making a small daily checklist helps me feel more in control.',
+                  'The toughest part is staying focused without getting distracted.',
+                ],
+              },
+            },
+          ]
+        : isRoutine
         ? [
             {
               signature: 'most energy',
@@ -1598,6 +1978,134 @@ Sincerely,
   };
 }
 
+const SPEAKING_EVAL_SCENARIOS = new Set([
+  'group_discussion',
+  'custom_topic',
+  'professional_comm',
+  'daily_speaking',
+]);
+
+function evaluateSpeakingMetrics(
+  userText: string,
+  languageMode: 'hinglish' | 'english' | 'hindi',
+  hasGrammarMistake: boolean,
+  customTopic?: string,
+  chatHistory: Array<{ role: 'user' | 'model'; content: string }> = []
+): SpeakingEvaluation {
+  const isEnglish = languageMode === 'english';
+  const grammarCheck = analyzeUserGrammar(userText, isEnglish);
+  const effectiveGrammarMistakes = grammarCheck.mistakeCount + (hasGrammarMistake && grammarCheck.mistakeCount === 0 ? 1 : 0);
+
+  const words = userText
+    .trim()
+    .split(/\s+/)
+    .map((w) => w.replace(/[^a-zA-Z0-9'-]/g, ''))
+    .filter(Boolean);
+  const wordCount = words.length;
+  const contentWords = words.map((w) => w.toLowerCase()).filter((w) => w.length >= 3 && !STOP_WORDS.has(w));
+  const uniqueContentWords = new Set(contentWords);
+  const lexicalDiversity = wordCount > 0 ? uniqueContentWords.size / Math.max(wordCount, 1) : 0;
+
+  // Check if input is too short or non-substantive
+  const isTooShort = wordCount < 5;
+  const isVeryShort = wordCount <= 3;
+
+  // 1. Pronunciation / Clarity Score (0-100)
+  // Checks clean recognizable words, vowel presence (catches gibberish like "asdfg"), sentence completeness, and phonetic challenge words
+  const validEnglishLikeWords = words.filter((w) => /[aeiouy]/i.test(w) && (w.length >= 2 || w.toLowerCase() === 'i' || w.toLowerCase() === 'a')).length;
+  const clarityRatio = wordCount > 0 ? validEnglishLikeWords / wordCount : 0;
+  const hasIndianSlip = /\b(myself|revert back|prepone|pass out)\b/i.test(userText);
+  const phoneticChallengeWord = words.find((w) => /(th|sh|ch|wh|v|w)/i.test(w) && w.length >= 5) || '';
+
+  let pronunciationScore = Math.round(
+    (isVeryShort ? 38 : isTooShort ? 50 : 58) +
+      clarityRatio * 24 +
+      Math.min(wordCount, 14) * 0.9 -
+      (hasIndianSlip ? 6 : 0)
+  );
+  if (clarityRatio < 0.7) pronunciationScore -= 15;
+  pronunciationScore = Math.max(25, Math.min(96, pronunciationScore));
+
+  // 2. Vocabulary Score (0-100)
+  const advancedWords = words.filter((w) => w.length >= 7).length;
+  const connectors = (
+    userText.match(/\b(because|however|therefore|moreover|although|while|actually|specifically|especially|balanced|impact|perspective|strategy|example|since)\b/gi) || []
+  ).length;
+  let vocabularyScore = Math.round(
+    (isVeryShort ? 25 : isTooShort ? 38 : 48) +
+      lexicalDiversity * 32 +
+      Math.min(advancedWords * 4, 16) +
+      Math.min(connectors * 5, 12)
+  );
+  if (uniqueContentWords.size <= 1) vocabularyScore = Math.min(vocabularyScore, 35);
+  vocabularyScore = Math.max(20, Math.min(97, vocabularyScore));
+
+  // 3. Fluency Score (0-100)
+  const fillers = (userText.match(/\b(uh|um|umm|ahh|er|basically like)\b/gi) || []).length;
+  const repeatedAdjacent = words.filter((w, i) => i > 0 && w.toLowerCase() === words[i - 1].toLowerCase()).length;
+  const hasClauseStructure = wordCount >= 6 && /\b(is|am|are|was|were|have|has|had|can|will|should|would|do|does|did|think|believe|need|want|make|help|helps|creates|learn)\b/i.test(userText);
+
+  let fluencyScore = Math.round(
+    (isVeryShort ? 26 : isTooShort ? 40 : 52) +
+      Math.min(wordCount, 22) * 1.4 +
+      (hasClauseStructure ? 8 : -8) +
+      (connectors > 0 ? 6 : 0) -
+      fillers * 7 -
+      repeatedAdjacent * 8 -
+      effectiveGrammarMistakes * 10
+  );
+  fluencyScore = Math.max(20, Math.min(98, fluencyScore));
+
+  // Topic/Context Relevance check (gentle penalty if user gave a single-word or off-topic reply when a customTopic is set)
+  if (customTopic && wordCount >= 4) {
+    const topicTokens = customTopic.toLowerCase().split(/\s+/).filter((t) => t.length >= 3);
+    const lastModel = [...chatHistory].reverse().find((m) => m.role === 'model')?.content.toLowerCase() || '';
+    const sharesTopicOrContext =
+      topicTokens.some((t) => userText.toLowerCase().includes(t)) ||
+      Array.from(uniqueContentWords).some((w) => lastModel.includes(w));
+    if (!sharesTopicOrContext && connectors === 0 && wordCount < 8) {
+      fluencyScore = Math.max(25, fluencyScore - 8);
+    }
+  }
+
+  const overallScore = Math.round((pronunciationScore + vocabularyScore + fluencyScore) / 3);
+
+  // Honest, specific feedback referencing the user's actual sentence
+  let feedbackSummary = '';
+  if (isTooShort) {
+    feedbackSummary = isEnglish
+      ? `Too brief (${wordCount} words: "${userText.trim()}"). Speak at least 1–2 complete sentences with a reason ("because...") to score higher in Vocabulary and Fluency.`
+      : `Bohot chhota jawab (${wordCount} words: "${userText.trim()}"). Vocabulary aur Fluency marks badhane ke liye kam se kam 1–2 complete sentences reason ("because...") ke saath bolein.`;
+  } else if (effectiveGrammarMistakes > 0 && grammarCheck.grammarCorrection) {
+    feedbackSummary = isEnglish
+      ? `Grammar issue spotted ("${grammarCheck.grammarCorrection.original}" → "${grammarCheck.grammarCorrection.correction}"), which lowered Fluency to ${fluencyScore}/100.`
+      : `Grammar mistake mili ("${grammarCheck.grammarCorrection.original}" → "${grammarCheck.grammarCorrection.correction}"), isliye Fluency ${fluencyScore}/100 rahi.`;
+  } else {
+    const minScore = Math.min(pronunciationScore, vocabularyScore, fluencyScore);
+    if (minScore === vocabularyScore) {
+      feedbackSummary = isEnglish
+        ? `Clear sentence (${wordCount} words)! To raise Vocabulary (${vocabularyScore}/100), add connectors like "however", "because", or "for example".`
+        : `Sentence clear hai (${wordCount} words)! Vocabulary (${vocabularyScore}/100) badhane ke liye "however", "because" ya "for example" jaise words jodein.`;
+    } else if (minScore === pronunciationScore && phoneticChallengeWord) {
+      feedbackSummary = isEnglish
+        ? `Good structure! Pay extra attention to articulating "${phoneticChallengeWord}" clearly to push Pronunciation (${pronunciationScore}/100) above 90.`
+        : `Structure achha hai! Pronunciation (${pronunciationScore}/100) ko 90+ le jaane ke liye "${phoneticChallengeWord}" ko clearly articulate karein.`;
+    } else {
+      feedbackSummary = isEnglish
+        ? `Strong, natural sentence (${wordCount} words) with good word variety and smooth flow.`
+        : `Strong aur natural sentence (${wordCount} words) — word choice aur flow dono achhe hain.`;
+    }
+  }
+
+  return {
+    pronunciationScore,
+    vocabularyScore,
+    fluencyScore,
+    overallScore,
+    feedbackSummary,
+  };
+}
+
 export async function generateAIResponse(params: {
   message: string;
   scenarioId: string;
@@ -1607,10 +2115,21 @@ export async function generateAIResponse(params: {
 }): Promise<AIResponsePayload> {
   const { message, scenarioId, customTopic, languageMode, chatHistory } = params;
   const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const shouldEvaluateSpeaking = SPEAKING_EVAL_SCENARIOS.has(scenarioId) || Boolean(customTopic);
 
   if (!apiKey) {
     console.log('[PandaSpeak AI] GEMINI_API_KEY not set, using built-in intelligent engine.');
-    return generateIntelligentFallback(message, scenarioId, languageMode, customTopic, chatHistory);
+    const fallback = generateIntelligentFallback(message, scenarioId, languageMode, customTopic, chatHistory);
+    if (shouldEvaluateSpeaking && !fallback.speakingEvaluation) {
+      fallback.speakingEvaluation = evaluateSpeakingMetrics(
+        message,
+        languageMode,
+        Boolean(fallback.grammarCorrection?.hasMistake),
+        customTopic,
+        chatHistory
+      );
+    }
+    return fallback;
   }
 
   try {
@@ -1636,6 +2155,32 @@ export async function generateAIResponse(params: {
     const result = await chat.sendMessage(message);
     const rawText = result.response.text();
     const parsed = JSON.parse(rawText) as AIResponsePayload;
+    const computedEval = evaluateSpeakingMetrics(
+      message,
+      languageMode,
+      Boolean(parsed.grammarCorrection?.hasMistake)
+    );
+
+    const clampScore = (val: any, fallbackVal: number) =>
+      typeof val === 'number' && Number.isFinite(val) ? Math.max(0, Math.min(100, Math.round(val))) : fallbackVal;
+
+    let speakingEvaluation = parsed.speakingEvaluation;
+    if (shouldEvaluateSpeaking) {
+      if (speakingEvaluation) {
+        const p = clampScore(speakingEvaluation.pronunciationScore, computedEval.pronunciationScore);
+        const v = clampScore(speakingEvaluation.vocabularyScore, computedEval.vocabularyScore);
+        const f = clampScore(speakingEvaluation.fluencyScore, computedEval.fluencyScore);
+        speakingEvaluation = {
+          pronunciationScore: p,
+          vocabularyScore: v,
+          fluencyScore: f,
+          overallScore: clampScore(speakingEvaluation.overallScore, Math.round((p + v + f) / 3)),
+          feedbackSummary: speakingEvaluation.feedbackSummary || computedEval.feedbackSummary,
+        };
+      } else {
+        speakingEvaluation = computedEval;
+      }
+    }
 
     return {
       displayText: parsed.displayText || 'I have processed your request.',
@@ -1647,12 +2192,23 @@ export async function generateAIResponse(params: {
       writingOutput: parsed.writingOutput,
       gdEvaluation: parsed.gdEvaluation,
       gdParticipants: parsed.gdParticipants,
+      speakingEvaluation,
       baoEmotion: parsed.baoEmotion || 'happy',
       suggestedQuickReplies: parsed.suggestedQuickReplies || ['Tell me more!', 'Could you explain that?'],
     };
   } catch (err) {
     console.warn('[PandaSpeak AI] Gemini API call encountered an issue, falling back seamlessly:', err);
-    return generateIntelligentFallback(message, scenarioId, languageMode, customTopic, chatHistory);
+    const fallback = generateIntelligentFallback(message, scenarioId, languageMode, customTopic, chatHistory);
+    if (shouldEvaluateSpeaking && !fallback.speakingEvaluation) {
+      fallback.speakingEvaluation = evaluateSpeakingMetrics(
+        message,
+        languageMode,
+        Boolean(fallback.grammarCorrection?.hasMistake),
+        customTopic,
+        chatHistory
+      );
+    }
+    return fallback;
   }
 }
 
