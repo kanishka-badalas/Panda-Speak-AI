@@ -83,7 +83,10 @@ export interface DatabaseSchema {
   pronunciations: PronunciationRecord[];
 }
 
-const DB_DIR = path.resolve(process.cwd(), 'server/data');
+const SEED_DB_FILE = path.resolve(process.cwd(), 'server/data/database.json');
+const DB_DIR = process.env.VERCEL
+  ? '/tmp/pandaspeak-data'
+  : path.resolve(process.cwd(), 'server/data');
 const DB_FILE = path.join(DB_DIR, 'database.json');
 
 const INITIAL_DB: DatabaseSchema = {
@@ -182,6 +185,12 @@ class PersistentDatabase {
       if (fs.existsSync(DB_FILE)) {
         const raw = fs.readFileSync(DB_FILE, 'utf-8');
         return JSON.parse(raw);
+      }
+      if (process.env.VERCEL && fs.existsSync(SEED_DB_FILE)) {
+        const raw = fs.readFileSync(SEED_DB_FILE, 'utf-8');
+        const parsed = JSON.parse(raw);
+        this.save(parsed);
+        return parsed;
       }
     } catch (err) {
       console.warn('Failed to read database file, initializing fresh:', err);

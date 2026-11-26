@@ -59,6 +59,8 @@ interface PronunciationPageProps {
 export const PronunciationPage: React.FC<PronunciationPageProps> = ({ user, onAwardXP }) => {
   const [selectedItem, setSelectedItem] = useState<PracticeItem>(PRONUNCIATION_CHALLENGES[0]);
   const [isListening, setIsListening] = useState<boolean>(false);
+  const [showSilenceConfirm, setShowSilenceConfirm] = useState<boolean>(false);
+  const [micError, setMicError] = useState<string | null>(null);
   const [isSpeakingReference, setIsSpeakingReference] = useState<boolean>(false);
   const [spokenTranscript, setSpokenTranscript] = useState<string>('');
   const [evaluationResult, setEvaluationResult] = useState<PronunciationResult | null>(null);
@@ -79,34 +81,56 @@ export const PronunciationPage: React.FC<PronunciationPageProps> = ({ user, onAw
     });
   };
 
-  const handleToggleRecord = () => {
+  const handleToggleRecord = (preserveExisting: boolean = false) => {
+    setMicError(null);
     if (isListening) {
-      speechRecognitionService.stopListening();
+      const captured = speechRecognitionService.stopListening();
+      if (captured) setSpokenTranscript(captured);
       setIsListening(false);
-      setMascotEmotion('idle');
+      setShowSilenceConfirm(false);
+      if (captured.trim()) {
+        submitForEvaluation(captured.trim());
+      } else {
+        setMascotEmotion('idle');
+      }
     } else {
-      setSpokenTranscript('');
-      setEvaluationResult(null);
+      voiceService.stop();
+      if (!preserveExisting) {
+        setSpokenTranscript('');
+        setEvaluationResult(null);
+      }
+      setShowSilenceConfirm(false);
       setIsListening(true);
       setMascotEmotion('listening');
 
-      speechRecognitionService.startListening({
+      const started = speechRecognitionService.startListening({
         lang: 'en-IN',
-        onResult: (transcript, isFinal) => {
+        initialTranscript: preserveExisting ? spokenTranscript : '',
+        silenceTimeoutMs: 6500,
+        onResult: (transcript) => {
           setSpokenTranscript(transcript);
-          if (isFinal) {
-            setIsListening(false);
-            submitForEvaluation(transcript);
-          }
         },
-        onError: () => {
+        onSilencePrompt: (snapshot) => {
+          if (snapshot) setSpokenTranscript(snapshot);
           setIsListening(false);
+          setShowSilenceConfirm(true);
+          setMascotEmotion('curious');
+        },
+        onError: (errMsg) => {
+          setIsListening(false);
+          setShowSilenceConfirm(false);
           setMascotEmotion('encouraging');
+          setMicError(errMsg);
         },
         onEnd: () => {
           setIsListening(false);
         },
       });
+
+      if (!started) {
+        setIsListening(false);
+        setMascotEmotion('idle');
+      }
     }
   };
 
@@ -244,7 +268,7 @@ export const PronunciationPage: React.FC<PronunciationPageProps> = ({ user, onAw
             {/* Big Recording Button */}
             <div className="flex flex-col items-center justify-center pt-4 space-y-3">
               <button
-                onClick={handleToggleRecord}
+                onClick={() => handleToggleRecord(false)}
                 className={`flex h-24 w-24 items-center justify-center rounded-full border-4 shadow-2xl transition-all ${
                   isListening
                     ? 'border-panda-red bg-panda-red text-white animate-pulse scale-105'
@@ -253,9 +277,52 @@ export const PronunciationPage: React.FC<PronunciationPageProps> = ({ user, onAw
               >
                 {isListening ? <MicOff className="h-10 w-10" /> : <Mic className="h-10 w-10" />}
               </button>
-              <span className="text-xs font-extrabold text-gray-300">
-                {isListening ? 'Bao is listening to your accent... Speak now!' : 'Tap to Record & Evaluate'}
+              <span className="text-xs font-extrabold text-gray-300 text-center">
+                {isListening
+                  ? 'Listening continuously... Take your time, then tap Finish & Evaluate.'
+                  : 'Tap to Record, then tap Finish when done'}
               </span>
+
+              {isListening && (
+                <button
+                  type="button"
+                  onClick={() => handleToggleRecord(false)}
+                  className="rounded-xl bg-panda-blue px-4 py-2 text-xs font-extrabold text-white hover:brightness-110 transition-all"
+                >
+                  Finish Speaking &amp; Evaluate
+                </button>
+              )}
+
+              {showSilenceConfirm && (
+                <div className="w-full rounded-xl border-2 border-panda-yellow/60 bg-panda-yellow/10 p-3 text-center space-y-2">
+                  <p className="text-xs font-bold text-panda-yellow">
+                    You paused for a moment. Continue speaking or finish to evaluate?
+                  </p>
+                  <div className="flex items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleRecord(true)}
+                      className="rounded-lg bg-panda-green px-3 py-1.5 text-xs font-extrabold text-white hover:brightness-110"
+                    >
+                      Continue Speaking
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowSilenceConfirm(false);
+                        if (spokenTranscript.trim()) submitForEvaluation(spokenTranscript.trim());
+                      }}
+                      className="rounded-lg bg-panda-blue px-3 py-1.5 text-xs font-extrabold text-white hover:brightness-110"
+                    >
+                      Finish Speaking
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {micError && (
+                <p className="text-xs font-bold text-red-400 text-center">{micError}</p>
+              )}
             </div>
 
             {spokenTranscript && (

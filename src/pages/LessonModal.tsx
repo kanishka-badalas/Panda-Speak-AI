@@ -59,20 +59,24 @@ export const LessonModal: React.FC<LessonModalProps> = ({
 
   const handleToggleMic = () => {
     if (isListening) {
-      speechRecognitionService.stopListening();
+      const captured = speechRecognitionService.stopListening();
+      if (captured) setSpokenText(captured);
       setIsListening(false);
-      setMascotEmotion('idle');
+      setMascotEmotion(captured ? 'thinking' : 'idle');
     } else {
-      setSpokenText('');
+      voiceService.stop();
       setMascotEmotion('listening');
       const started = speechRecognitionService.startListening({
         lang: 'en-IN',
-        onResult: (transcript, isFinal) => {
+        initialTranscript: spokenText,
+        silenceTimeoutMs: 6500,
+        onResult: (transcript) => {
           setSpokenText(transcript);
-          if (isFinal) {
-            setIsListening(false);
-            setMascotEmotion('thinking');
-          }
+        },
+        onSilencePrompt: (snapshot) => {
+          if (snapshot) setSpokenText(snapshot);
+          setIsListening(false);
+          setMascotEmotion('thinking');
         },
         onError: () => {
           setIsListening(false);
