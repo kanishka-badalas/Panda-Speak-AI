@@ -33,10 +33,12 @@ export interface GDParticipantMessage {
 }
 
 export interface SpeakingEvaluation {
-  pronunciationScore: number; // 0-100
-  vocabularyScore: number;    // 0-100
   fluencyScore: number;       // 0-100
+  vocabularyScore: number;    // 0-100
+  grammarScore: number;       // 0-100
+  pronunciationScore: number; // 0-100
   overallScore: number;       // 0-100
+  polishedAnswer?: string;    // Natural, polished version of the user's answer
   feedbackSummary: string;
 }
 
@@ -274,11 +276,13 @@ STRICT OPERATIONAL RULES:
     "howToExpressBetter": "High-impact rephrasing of user's point"
   },
   "speakingEvaluation": {
-    "pronunciationScore": number (0-100),
-    "vocabularyScore": number (0-100),
     "fluencyScore": number (0-100),
+    "vocabularyScore": number (0-100),
+    "grammarScore": number (0-100),
+    "pronunciationScore": number (0-100),
     "overallScore": number (0-100),
-    "feedbackSummary": "Specific 1-2 sentence score feedback on pronunciation, vocabulary, and fluency"
+    "polishedAnswer": "Clean, natural, polished version of the user's exact answer",
+    "feedbackSummary": "Concise 1-sentence reason for the score"
   },
   "communicationTip": "GD strategy tip (e.g. how to handle interruptions, acknowledge peers, or structure arguments)",
   "vocabularySpotlight": [
@@ -336,11 +340,13 @@ RULES:
   "betterAlternative": "Natural native alternative",
   "communicationTip": "Fluency and sentence formation tip",
   "speakingEvaluation": {
-    "pronunciationScore": number (0-100),
-    "vocabularyScore": number (0-100),
     "fluencyScore": number (0-100),
+    "vocabularyScore": number (0-100),
+    "grammarScore": number (0-100),
+    "pronunciationScore": number (0-100),
     "overallScore": number (0-100),
-    "feedbackSummary": "Specific 1-2 sentence feedback explaining the marks out of 100"
+    "polishedAnswer": "Clean, natural, polished version of the user's exact answer",
+    "feedbackSummary": "Concise 1-sentence explanation of the marks out of 100"
   },
   "vocabularySpotlight": [
     { "word": "word", "meaningInRomanHindi": "definition", "example": "example" }
@@ -1443,11 +1449,11 @@ Sincerely,
         signature: 'everyday lives',
         value: {
           q: isEnglish
-            ? `You highlighted "${userPoint}". Connecting that to ${topicName}, how does it affect ordinary people's everyday lives right now?`
-            : `Aapne "${userPoint}" ki baat ki. ${topicName} mein yeh cheez aam logo ki everyday life ko aaj kal kaise affect karti hai?`,
+            ? `That's a fair point about ${userPoint}. In everyday life, where do you see ${topicName} making the biggest real difference right now?`
+            : `Bilkul sahi baat hai ${userPoint} ke baare mein. Rozmarra ki life mein aapko ${topicName} ka sabse bada farq kahan dikhta hai?`,
           tip: isEnglish
-            ? 'Extempore Tip: Anchor your point about "' + userPoint + '" with one concrete everyday example.'
-            : 'Extempore Tip: "' + userPoint + '" wale point ko ek daily-life example se jodein.',
+            ? 'Anchor your point with one concrete everyday example.'
+            : 'Apni baat ko ek daily-life example se jodein.',
           vocab: { word: 'Tangible', meaningInRomanHindi: 'Thos / Jo saaf dikhe', example: `We can see tangible effects of ${topicName} every day.` },
         },
       },
@@ -1455,11 +1461,11 @@ Sincerely,
         signature: 'biggest obstacle',
         value: {
           q: isEnglish
-            ? `Since you mentioned "${userPoint}", what do you think is the biggest obstacle or downside we need to solve in ${topicName}?`
-            : `Jaise aapne "${userPoint}" kaha, aapke hisaab se ${topicName} mein sabse bada obstacle ya downside kya hai jo solve hona chahiye?`,
+            ? `True, ${userPoint} is a big factor. On the flip side, what do you think is the biggest hurdle holding ${topicName} back?`
+            : `Haan, ${userPoint} kaafi important factor hai. Doosri taraf, aapko kya lagta hai ${topicName} mein sabse badi rukawat kya hai?`,
           tip: isEnglish
-            ? 'Structure Tip: Use "However" or "On the other hand" when introducing a challenge.'
-            : 'Structure Tip: Challenge batate waqt "However" ya "On the other hand" use karein.',
+            ? 'Use "However" or "On the other hand" when introducing a challenge.'
+            : 'Challenge batate waqt "However" ya "On the other hand" use karein.',
           vocab: { word: 'Bottleneck', meaningInRomanHindi: 'Rukawat / Badha', example: `Lack of awareness is a major bottleneck in ${topicName}.` },
         },
       },
@@ -1467,11 +1473,11 @@ Sincerely,
         signature: 'personal experience',
         value: {
           q: isEnglish
-            ? `Going deeper into "${userPoint}", have you personally experienced or seen a real situation involving ${topicName}?`
-            : `"${userPoint}" par aur baat karein—kya aapne personally ${topicName} se judi koi real situation experience ya dekhi hai?`,
+            ? `Makes sense! Have you personally run into a situation with ${topicName} where that played out in real life?`
+            : `Samajh aaya! Kya aapne kabhi personally ${topicName} se judi koi aisi situation face ki hai?`,
           tip: isEnglish
-            ? 'Storytelling Tip: Briefly share what happened and what you learned from it.'
-            : 'Storytelling Tip: Short mein batayein kya hua aur aapne usse kya seekha.',
+            ? 'Briefly share what happened and what you learned from it.'
+            : 'Short mein batayein kya hua aur aapne usse kya seekha.',
           vocab: { word: 'Firsthand', meaningInRomanHindi: 'Khud anubhav kiya hua', example: 'I experienced that challenge firsthand.' },
         },
       },
@@ -1479,11 +1485,11 @@ Sincerely,
         signature: 'one practical change',
         value: {
           q: isEnglish
-            ? `Building on "${userPoint}", if you could make one practical change in ${topicName} over the next 5 years, what would it be?`
-            : `"${userPoint}" ke base par, agar aapko agle 5 saalon mein ${topicName} mein ek practical change lana ho, toh woh kya hoga?`,
+            ? `If you had the chance to change one practical thing about ${topicName} over the next few years, what would you fix first?`
+            : `Agar aapko agle kuch saalon mein ${topicName} mein ek practical cheez badalni ho, toh aap sabse pehle kya fix karenge?`,
           tip: isEnglish
-            ? 'Closing Tip: Finish with a clear recommendation ("Therefore, we should...").'
-            : 'Closing Tip: Apni baat ek clear solution par khatam karein ("Therefore, we should...").',
+            ? 'Finish with a clear recommendation ("Therefore, we should...").'
+            : 'Apni baat ek clear solution par khatam karein ("Therefore, we should...").',
           vocab: { word: 'Sustainable', meaningInRomanHindi: 'Lambe samay tak tikne wala', example: 'We need a sustainable solution.' },
         },
       },
@@ -1938,22 +1944,22 @@ Sincerely,
   // DEFAULT FALLBACK FOR FREE TALK / ANY OTHER SCENARIO
   const freeTalkReply = pickNonRepeating([
     {
-      signature: 'meaningful or enjoyable',
+      signature: 'what got you into',
       value: isEnglish
-        ? `Regarding "${userFocusSnippet}", what makes that particularly meaningful or enjoyable for you right now?`
-        : `"${userFocusSnippet}" ke baare mein, aapko isme sabse zyada kya meaningful ya enjoyable lagta hai?`,
+        ? `Oh nice! What got you into ${ctx.topicPhrase || 'that'} in the first place, and what do you enjoy most about it?`
+        : `Are wah! Aapko ${ctx.topicPhrase || 'isme'} interest kaise aaya, aur sabse zyada kya pasand hai?`,
     },
     {
       signature: 'what happened next',
       value: isEnglish
-        ? `I see! Following up on "${userFocusSnippet}", what happened next, or how did that experience shape your view?`
-        : `Samajh aaya! "${userFocusSnippet}" ke baad phir aage kya hua, ya isse aapka nazariya kaise badla?`,
+        ? `I hear you! So what happened after that, or how are things looking for you now?`
+        : `Haan bilkul! Phir uske baad kya hua, ya abhi kaise chal raha hai?`,
     },
     {
       signature: 'try something different',
       value: isEnglish
-        ? `Interesting angle. If you could do one thing differently or explore a new direction this month, what would it be?`
-        : `Interesting baat hai. Agar aapko is mahine kuch naya try karna ho, toh woh kya hoga?`,
+        ? `That's cool. By the way, if you had a completely free day this week, what's the first thing you'd do?`
+        : `Badhiya hai. Waise agar is hafte aapko ek poora free din mile, toh sabse pehle kya karna chahoge?`,
     },
   ]);
 
@@ -1985,6 +1991,36 @@ const SPEAKING_EVAL_SCENARIOS = new Set([
   'daily_speaking',
 ]);
 
+function polishUserSentence(userText: string, grammarCheck: GrammarAnalysis): string {
+  let polished = grammarCheck.correctedText || userText.trim();
+  // Remove spoken fillers & stutters
+  polished = polished
+    .replace(/\b(uh+|um+|umm+|ahh+|er+)\b/gi, '')
+    .replace(/\b(\w+)\s+\1\b/gi, '$1')
+    // Convert common Hinglish connectors into natural English
+    .replace(/\bkyunki\b/gi, 'because')
+    .replace(/\blekin\b/gi, 'but')
+    .replace(/\bisliye\b/gi, 'so')
+    .replace(/\bmujhe lagta hai\b/gi, 'I think')
+    .replace(/\baaj kal\b/gi, 'nowadays')
+    .replace(/\bbohot\b/gi, 'very')
+    .replace(/\bsamay\b/gi, 'time')
+    // Upgrade common casual phrases slightly for a natural polished version
+    .replace(/\bi think that\b/gi, 'I believe')
+    .replace(/\bvery good\b/gi, 'really helpful')
+    .replace(/\bvery bad\b/gi, 'quite challenging')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (polished.length > 0 && /^[a-z]/.test(polished)) {
+    polished = polished.charAt(0).toUpperCase() + polished.slice(1);
+  }
+  if (polished && !/[.!?]$/.test(polished)) {
+    polished += '.';
+  }
+  return polished;
+}
+
 function evaluateSpeakingMetrics(
   userText: string,
   languageMode: 'hinglish' | 'english' | 'hindi',
@@ -1995,6 +2031,7 @@ function evaluateSpeakingMetrics(
   const isEnglish = languageMode === 'english';
   const grammarCheck = analyzeUserGrammar(userText, isEnglish);
   const effectiveGrammarMistakes = grammarCheck.mistakeCount + (hasGrammarMistake && grammarCheck.mistakeCount === 0 ? 1 : 0);
+  const polishedAnswer = polishUserSentence(userText, grammarCheck);
 
   const words = userText
     .trim()
@@ -2006,12 +2043,10 @@ function evaluateSpeakingMetrics(
   const uniqueContentWords = new Set(contentWords);
   const lexicalDiversity = wordCount > 0 ? uniqueContentWords.size / Math.max(wordCount, 1) : 0;
 
-  // Check if input is too short or non-substantive
   const isTooShort = wordCount < 5;
   const isVeryShort = wordCount <= 3;
 
   // 1. Pronunciation / Clarity Score (0-100)
-  // Checks clean recognizable words, vowel presence (catches gibberish like "asdfg"), sentence completeness, and phonetic challenge words
   const validEnglishLikeWords = words.filter((w) => /[aeiouy]/i.test(w) && (w.length >= 2 || w.toLowerCase() === 'i' || w.toLowerCase() === 'a')).length;
   const clarityRatio = wordCount > 0 ? validEnglishLikeWords / wordCount : 0;
   const hasIndianSlip = /\b(myself|revert back|prepone|pass out)\b/i.test(userText);
@@ -2040,23 +2075,29 @@ function evaluateSpeakingMetrics(
   if (uniqueContentWords.size <= 1) vocabularyScore = Math.min(vocabularyScore, 35);
   vocabularyScore = Math.max(20, Math.min(97, vocabularyScore));
 
-  // 3. Fluency Score (0-100)
+  // 3. Grammar Score (0-100)
+  const hasClauseStructure = wordCount >= 5 && /\b(is|am|are|was|were|have|has|had|can|will|should|would|do|does|did|think|believe|need|want|make|help|helps|creates|learn|like|love|feel)\b/i.test(userText);
+  let grammarScore = Math.round(
+    (isVeryShort ? 42 : isTooShort ? 58 : 84) +
+      (hasClauseStructure ? 10 : -12) -
+      effectiveGrammarMistakes * 16
+  );
+  grammarScore = Math.max(20, Math.min(98, grammarScore));
+
+  // 4. Fluency Score (0-100)
   const fillers = (userText.match(/\b(uh|um|umm|ahh|er|basically like)\b/gi) || []).length;
   const repeatedAdjacent = words.filter((w, i) => i > 0 && w.toLowerCase() === words[i - 1].toLowerCase()).length;
-  const hasClauseStructure = wordCount >= 6 && /\b(is|am|are|was|were|have|has|had|can|will|should|would|do|does|did|think|believe|need|want|make|help|helps|creates|learn)\b/i.test(userText);
-
   let fluencyScore = Math.round(
-    (isVeryShort ? 26 : isTooShort ? 40 : 52) +
+    (isVeryShort ? 26 : isTooShort ? 40 : 54) +
       Math.min(wordCount, 22) * 1.4 +
       (hasClauseStructure ? 8 : -8) +
       (connectors > 0 ? 6 : 0) -
       fillers * 7 -
       repeatedAdjacent * 8 -
-      effectiveGrammarMistakes * 10
+      effectiveGrammarMistakes * 8
   );
   fluencyScore = Math.max(20, Math.min(98, fluencyScore));
 
-  // Topic/Context Relevance check (gentle penalty if user gave a single-word or off-topic reply when a customTopic is set)
   if (customTopic && wordCount >= 4) {
     const topicTokens = customTopic.toLowerCase().split(/\s+/).filter((t) => t.length >= 3);
     const lastModel = [...chatHistory].reverse().find((m) => m.role === 'model')?.content.toLowerCase() || '';
@@ -2068,42 +2109,58 @@ function evaluateSpeakingMetrics(
     }
   }
 
-  const overallScore = Math.round((pronunciationScore + vocabularyScore + fluencyScore) / 3);
+  const overallScore = Math.round((fluencyScore + vocabularyScore + grammarScore + pronunciationScore) / 4);
 
-  // Honest, specific feedback referencing the user's actual sentence
   let feedbackSummary = '';
   if (isTooShort) {
     feedbackSummary = isEnglish
-      ? `Too brief (${wordCount} words: "${userText.trim()}"). Speak at least 1–2 complete sentences with a reason ("because...") to score higher in Vocabulary and Fluency.`
-      : `Bohot chhota jawab (${wordCount} words: "${userText.trim()}"). Vocabulary aur Fluency marks badhane ke liye kam se kam 1–2 complete sentences reason ("because...") ke saath bolein.`;
+      ? `Too brief (${wordCount} words). Try speaking a full sentence with a reason ("because...") to raise all four scores.`
+      : `Bohot chhota jawab (${wordCount} words). Achhe score ke liye 1–2 complete sentences reason ke saath bolein.`;
   } else if (effectiveGrammarMistakes > 0 && grammarCheck.grammarCorrection) {
     feedbackSummary = isEnglish
-      ? `Grammar issue spotted ("${grammarCheck.grammarCorrection.original}" → "${grammarCheck.grammarCorrection.correction}"), which lowered Fluency to ${fluencyScore}/100.`
-      : `Grammar mistake mili ("${grammarCheck.grammarCorrection.original}" → "${grammarCheck.grammarCorrection.correction}"), isliye Fluency ${fluencyScore}/100 rahi.`;
+      ? `Grammar fix: "${grammarCheck.grammarCorrection.original}" → "${grammarCheck.grammarCorrection.correction}".`
+      : `Grammar fix: "${grammarCheck.grammarCorrection.original}" → "${grammarCheck.grammarCorrection.correction}".`;
+  } else if (phoneticChallengeWord && pronunciationScore < 90) {
+    feedbackSummary = isEnglish
+      ? `Natural flow! Articulating words like "${phoneticChallengeWord}" clearly will push Pronunciation above 90.`
+      : `Flow achha hai! "${phoneticChallengeWord}" jaise words clearly bolne se Pronunciation 90+ ho jayegi.`;
   } else {
-    const minScore = Math.min(pronunciationScore, vocabularyScore, fluencyScore);
-    if (minScore === vocabularyScore) {
-      feedbackSummary = isEnglish
-        ? `Clear sentence (${wordCount} words)! To raise Vocabulary (${vocabularyScore}/100), add connectors like "however", "because", or "for example".`
-        : `Sentence clear hai (${wordCount} words)! Vocabulary (${vocabularyScore}/100) badhane ke liye "however", "because" ya "for example" jaise words jodein.`;
-    } else if (minScore === pronunciationScore && phoneticChallengeWord) {
-      feedbackSummary = isEnglish
-        ? `Good structure! Pay extra attention to articulating "${phoneticChallengeWord}" clearly to push Pronunciation (${pronunciationScore}/100) above 90.`
-        : `Structure achha hai! Pronunciation (${pronunciationScore}/100) ko 90+ le jaane ke liye "${phoneticChallengeWord}" ko clearly articulate karein.`;
-    } else {
-      feedbackSummary = isEnglish
-        ? `Strong, natural sentence (${wordCount} words) with good word variety and smooth flow.`
-        : `Strong aur natural sentence (${wordCount} words) — word choice aur flow dono achhe hain.`;
-    }
+    feedbackSummary = isEnglish
+      ? `Clear, natural response (${wordCount} words) across fluency, grammar, and word choice.`
+      : `Clear aur natural response (${wordCount} words) — fluency, grammar aur vocabulary achhe hain.`;
   }
 
   return {
-    pronunciationScore,
-    vocabularyScore,
     fluencyScore,
+    vocabularyScore,
+    grammarScore,
+    pronunciationScore,
     overallScore,
+    polishedAnswer,
     feedbackSummary,
   };
+}
+
+export function generateOfflineCoachReply(params: {
+  message: string;
+  scenarioId: string;
+  customTopic?: string;
+  languageMode: 'hinglish' | 'english' | 'hindi';
+  chatHistory: Array<{ role: 'user' | 'model'; content: string }>;
+}): AIResponsePayload {
+  const { message, scenarioId, customTopic, languageMode, chatHistory } = params;
+  const shouldEvaluateSpeaking = SPEAKING_EVAL_SCENARIOS.has(scenarioId) || Boolean(customTopic);
+  const fallback = generateIntelligentFallback(message, scenarioId, languageMode, customTopic, chatHistory);
+  if (shouldEvaluateSpeaking && !fallback.speakingEvaluation) {
+    fallback.speakingEvaluation = evaluateSpeakingMetrics(
+      message,
+      languageMode,
+      Boolean(fallback.grammarCorrection?.hasMistake),
+      customTopic,
+      chatHistory
+    );
+  }
+  return fallback;
 }
 
 export async function generateAIResponse(params: {
@@ -2167,14 +2224,17 @@ export async function generateAIResponse(params: {
     let speakingEvaluation = parsed.speakingEvaluation;
     if (shouldEvaluateSpeaking) {
       if (speakingEvaluation) {
-        const p = clampScore(speakingEvaluation.pronunciationScore, computedEval.pronunciationScore);
-        const v = clampScore(speakingEvaluation.vocabularyScore, computedEval.vocabularyScore);
         const f = clampScore(speakingEvaluation.fluencyScore, computedEval.fluencyScore);
+        const v = clampScore(speakingEvaluation.vocabularyScore, computedEval.vocabularyScore);
+        const g = clampScore(speakingEvaluation.grammarScore, computedEval.grammarScore);
+        const p = clampScore(speakingEvaluation.pronunciationScore, computedEval.pronunciationScore);
         speakingEvaluation = {
-          pronunciationScore: p,
-          vocabularyScore: v,
           fluencyScore: f,
-          overallScore: clampScore(speakingEvaluation.overallScore, Math.round((p + v + f) / 3)),
+          vocabularyScore: v,
+          grammarScore: g,
+          pronunciationScore: p,
+          overallScore: clampScore(speakingEvaluation.overallScore, Math.round((f + v + g + p) / 4)),
+          polishedAnswer: speakingEvaluation.polishedAnswer || computedEval.polishedAnswer,
           feedbackSummary: speakingEvaluation.feedbackSummary || computedEval.feedbackSummary,
         };
       } else {

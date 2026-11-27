@@ -96,10 +96,12 @@ export interface GDParticipantMessage {
 }
 
 export interface SpeakingEvaluation {
-  pronunciationScore: number; // 0-100
-  vocabularyScore: number;    // 0-100
   fluencyScore: number;       // 0-100
+  vocabularyScore: number;    // 0-100
+  grammarScore: number;       // 0-100
+  pronunciationScore: number; // 0-100
   overallScore: number;       // 0-100
+  polishedAnswer?: string;    // Natural, polished version of the user's answer
   feedbackSummary: string;
 }
 

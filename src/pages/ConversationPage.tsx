@@ -32,6 +32,7 @@ import {
   Edit3,
 } from 'lucide-react';
 import { User, ChatMessage, Scenario, LanguageMode } from '../types';
+import { generateOfflineCoachReply } from '../../server/ai';
 import { PandaMascot, MascotEmotion } from '../components/mascot/PandaMascot';
 import { Button } from '../components/ui/Button';
 import { voiceService, speechRecognitionService } from '../lib/voice';
@@ -426,6 +427,9 @@ export const ConversationPage: React.FC<ConversationPageProps> = ({ user, onAwar
         }),
       });
 
+      if (!res.ok) {
+        throw new Error(`Server returned ${res.status}`);
+      }
       const data = await res.json();
       if (data.response) {
         const aiMsg: ChatMessage = {
@@ -452,16 +456,39 @@ export const ConversationPage: React.FC<ConversationPageProps> = ({ user, onAwar
         speakAIMessage(aiMsg, practiceLang);
       }
     } catch (err) {
-      console.error('Chat error:', err);
-      setMascotEmotion('encouraging');
-      const errorMsg: ChatMessage = {
-        id: `error-${Date.now()}`,
+      console.warn('Chat API unavailable, using local intelligent engine:', err);
+      const historyPayload = messages.slice(-8).map((m) => ({
+        role: (m.sender === 'ai' ? 'model' : 'user') as 'model' | 'user',
+        content: m.text,
+      }));
+      const local = generateOfflineCoachReply({
+        message: trimmed,
+        scenarioId: selectedScenarioId,
+        customTopic: activeCustomTopic || undefined,
+        languageMode: practiceLang,
+        chatHistory: historyPayload,
+      });
+      const aiMsg: ChatMessage = {
+        id: `ai-${Date.now()}`,
         sender: 'ai',
-        text: 'I had a brief connection hiccup! Please try again — I am still here and ready to help.',
-        baoEmotion: 'encouraging',
+        text: local.displayText,
+        speechText: local.speechText,
+        grammarTip: local.grammarCorrection,
+        betterAlternative: local.betterAlternative,
+        communicationTip: local.communicationTip,
+        vocabulary: local.vocabularySpotlight,
+        writingOutput: local.writingOutput,
+        gdEvaluation: local.gdEvaluation,
+        gdParticipants: local.gdParticipants,
+        speakingEvaluation: local.speakingEvaluation,
+        baoEmotion: local.baoEmotion || 'happy',
+        suggestedQuickReplies: local.suggestedQuickReplies,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
-      setMessages((prev) => [...prev, errorMsg]);
+      setMessages((prev) => [...prev, aiMsg]);
+      setMascotEmotion((aiMsg.baoEmotion as MascotEmotion) || 'happy');
+      onAwardXP(10);
+      speakAIMessage(aiMsg, practiceLang);
     } finally {
       setIsLoading(false);
     }
@@ -1019,24 +1046,40 @@ export const ConversationPage: React.FC<ConversationPageProps> = ({ user, onAwar
                   </div>
                 )}
 
-                {/* 4B. SPEAKING SCORE EVALUATION (Out of 100: Pronunciation, Vocabulary, Fluency) */}
+                {/* 4B. POLISHED VERSION + 4-METRIC SPEAKING SCORE (Fluency, Vocabulary, Grammar, Pronunciation) */}
                 {isAI && msg.speakingEvaluation && (
-                  <div className="rounded-2xl border-2 border-panda-green/50 bg-panda-card p-3.5 shadow-duo-card space-y-2.5 animate-fadeIn">
+                  <div className="rounded-2xl border-2 border-panda-green/50 bg-panda-card p-3.5 shadow-duo-card space-y-3 animate-fadeIn">
+                    {/* Polished Version of User's Answer */}
+                    {(msg.speakingEvaluation.polishedAnswer || msg.betterAlternative) && (
+                      <div className="rounded-xl border border-panda-green/40 bg-panda-green/10 p-2.5 space-y-1">
+                        <div className="flex items-center gap-1.5 text-[11px] font-black text-panda-green">
+                          <Sparkles className="h-3.5 w-3.5" />
+                          <span>Polished Version of Your Answer</span>
+                        </div>
+                        <p className="text-xs font-bold text-white leading-relaxed">
+                          &ldquo;{msg.speakingEvaluation.polishedAnswer || msg.betterAlternative}&rdquo;
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Score Header */}
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-panda-border/60 pb-2">
                       <div className="flex items-center gap-2 text-xs font-black text-panda-green">
                         <Target className="h-3.5 w-3.5" />
-                        <span>Speaking Evaluation</span>
+                        <span>Your Score</span>
                       </div>
                       <span className="rounded-lg bg-panda-green/20 border border-panda-green/50 px-2.5 py-0.5 text-xs font-black text-panda-green">
                         Overall: {msg.speakingEvaluation.overallScore} / 100
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {/* 4 Metrics: Fluency, Vocabulary, Grammar, Pronunciation */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       {[
-                        { label: 'Pronunciation', score: msg.speakingEvaluation.pronunciationScore, barColor: 'bg-panda-blue', textColor: 'text-panda-blue' },
-                        { label: 'Vocabulary', score: msg.speakingEvaluation.vocabularyScore, barColor: 'bg-panda-yellow', textColor: 'text-panda-yellow' },
                         { label: 'Fluency', score: msg.speakingEvaluation.fluencyScore, barColor: 'bg-panda-green', textColor: 'text-panda-green' },
+                        { label: 'Vocabulary', score: msg.speakingEvaluation.vocabularyScore, barColor: 'bg-panda-yellow', textColor: 'text-panda-yellow' },
+                        { label: 'Grammar', score: msg.speakingEvaluation.grammarScore ?? msg.speakingEvaluation.overallScore, barColor: 'bg-purple-400', textColor: 'text-purple-300' },
+                        { label: 'Pronunciation', score: msg.speakingEvaluation.pronunciationScore, barColor: 'bg-panda-blue', textColor: 'text-panda-blue' },
                       ].map((metric) => (
                         <div key={metric.label} className="rounded-xl border border-panda-border/70 bg-panda-bg/80 p-2.5 space-y-1.5">
                           <div className="flex items-center justify-between text-[11px] font-extrabold">
@@ -1054,7 +1097,7 @@ export const ConversationPage: React.FC<ConversationPageProps> = ({ user, onAwar
                     </div>
 
                     {msg.speakingEvaluation.feedbackSummary && (
-                      <p className="text-xs text-gray-300 leading-relaxed pt-0.5">
+                      <p className="text-[11px] text-gray-300 leading-relaxed">
                         {msg.speakingEvaluation.feedbackSummary}
                       </p>
                     )}
@@ -1079,8 +1122,8 @@ export const ConversationPage: React.FC<ConversationPageProps> = ({ user, onAwar
                   </div>
                 )}
 
-                {/* 6. Better Alternative */}
-                {isAI && msg.betterAlternative && !msg.writingOutput && (
+                {/* 6. Better Alternative (shown only when speakingEvaluation card isn't already showing polishedAnswer) */}
+                {isAI && msg.betterAlternative && !msg.writingOutput && !msg.speakingEvaluation && (
                   <div className="rounded-xl border-2 border-panda-green/40 bg-panda-green/10 p-3 shadow-duo-sm">
                     <div className="flex items-center gap-1.5 text-xs font-extrabold text-panda-green">
                       <Sparkles className="h-3.5 w-3.5" />
@@ -1090,8 +1133,8 @@ export const ConversationPage: React.FC<ConversationPageProps> = ({ user, onAwar
                   </div>
                 )}
 
-                {/* 7. Communication Tip */}
-                {isAI && msg.communicationTip && !msg.gdEvaluation && (
+                {/* 7. Communication Tip (hidden in speaking-eval mode to keep responses clean & human) */}
+                {isAI && msg.communicationTip && !msg.gdEvaluation && !msg.speakingEvaluation && (
                   <div className="rounded-xl border-2 border-purple-500/40 bg-purple-500/10 p-3 shadow-duo-sm">
                     <div className="flex items-center gap-1.5 text-xs font-extrabold text-purple-300">
                       <Compass className="h-3.5 w-3.5 text-purple-400" />
@@ -1101,8 +1144,8 @@ export const ConversationPage: React.FC<ConversationPageProps> = ({ user, onAwar
                   </div>
                 )}
 
-                {/* 8. Vocabulary Spotlight */}
-                {isAI && msg.vocabulary && msg.vocabulary.length > 0 && (
+                {/* 8. Vocabulary Spotlight (hidden in speaking-eval mode to avoid extra clutter) */}
+                {isAI && msg.vocabulary && msg.vocabulary.length > 0 && !msg.speakingEvaluation && (
                   <div className="rounded-xl border-2 border-panda-blue/40 bg-panda-blue/10 p-3 shadow-duo-sm">
                     <div className="flex items-center gap-1.5 text-xs font-extrabold text-panda-blue">
                       <BookOpen className="h-3.5 w-3.5" />

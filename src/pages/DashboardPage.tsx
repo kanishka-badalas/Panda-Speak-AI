@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Flame, CheckCircle, Lock, Play, Star, Sparkles, BookOpen, Trophy } from 'lucide-react';
 import { User, Unit, Lesson } from '../types';
+import { CURRICULUM_DATA } from '../../server/curriculum';
 import { PandaMascot } from '../components/mascot/PandaMascot';
 import { Button } from '../components/ui/Button';
 import { ProgressBar } from '../components/ui/ProgressBar';
@@ -17,9 +18,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   onRefreshUser,
   onNavigateTab,
 }) => {
-  const [units, setUnits] = useState<Unit[]>([]);
+  const [units, setUnits] = useState<Unit[]>(() =>
+    CURRICULUM_DATA.map((u) => ({
+      ...u,
+      lessons: u.lessons.map((l) => ({ ...l, isCompleted: false, isUnlocked: true })),
+    }))
+  );
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const fetchUnits = () => {
     fetch('/api/curriculum/units', {

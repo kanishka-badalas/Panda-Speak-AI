@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Mic, MicOff, Volume2, CheckCircle2, AlertTriangle, Sparkles, RefreshCw } from 'lucide-react';
 import { User, PronunciationResult } from '../types';
+import { evaluatePronunciation } from '../../server/pronunciation';
 import { PandaMascot, MascotEmotion } from '../components/mascot/PandaMascot';
 import { Button } from '../components/ui/Button';
 import { voiceService, speechRecognitionService } from '../lib/voice';
@@ -153,6 +154,7 @@ export const PronunciationPage: React.FC<PronunciationPageProps> = ({ user, onAw
         }),
       });
 
+      if (!res.ok) throw new Error('Pronunciation API error');
       const data = await res.json();
       if (data.result) {
         setEvaluationResult(data.result);
@@ -165,8 +167,11 @@ export const PronunciationPage: React.FC<PronunciationPageProps> = ({ user, onAw
         }
       }
     } catch (err) {
-      console.error('Pronunciation eval error:', err);
-      setMascotEmotion('encouraging');
+      console.warn('Pronunciation API unavailable, using local evaluator:', err);
+      const localResult = evaluatePronunciation(selectedItem.targetSentence, transcript);
+      setEvaluationResult(localResult);
+      setMascotEmotion(localResult.accuracyScore >= 80 ? 'celebrating' : 'encouraging');
+      onAwardXP(localResult.accuracyScore >= 75 ? 15 : 5);
     } finally {
       setIsEvaluating(false);
     }

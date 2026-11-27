@@ -7,8 +7,14 @@ interface LeaderboardPageProps {
   currentUser: User | null;
 }
 
+const FALLBACK_LEADERBOARD: User[] = [
+  { id: 'demo-user-2', name: 'Priya Patel', email: 'priya@example.com', avatar: 'panda_runner', languageMode: 'hinglish', xp: 780, gems: 320, streakCount: 14, lastActiveDate: '', streakFreeze: 2, hearts: 5, maxHearts: 5, level: 5, league: 'Gold', createdAt: '' },
+  { id: 'demo-user-1', name: 'Rohan Sharma', email: 'rohan@example.com', avatar: 'panda_student', languageMode: 'hinglish', xp: 420, gems: 150, streakCount: 5, lastActiveDate: '', streakFreeze: 1, hearts: 5, maxHearts: 5, level: 3, league: 'Silver', createdAt: '' },
+  { id: 'demo-user-3', name: 'Amit Verma', email: 'amit@example.com', avatar: 'panda_pilot', languageMode: 'hinglish', xp: 290, gems: 80, streakCount: 3, lastActiveDate: '', streakFreeze: 0, hearts: 4, maxHearts: 5, level: 2, league: 'Bronze', createdAt: '' },
+];
+
 export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ currentUser }) => {
-  const [leaderboard, setLeaderboard] = useState<User[]>([]);
+  const [leaderboard, setLeaderboard] = useState<User[]>(FALLBACK_LEADERBOARD);
   const [activeLeague, setActiveLeague] = useState<'Bronze' | 'Silver' | 'Gold' | 'Diamond'>(
     currentUser?.league || 'Silver'
   );

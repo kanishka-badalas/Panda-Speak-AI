@@ -41,7 +41,16 @@ export default async function handler(req: any, res: any) {
 
   const method = (req.method || 'GET').toUpperCase();
   const route = extractApiPath(req);
-  const body = req.body || {};
+  let body: any = {};
+  if (typeof req.body === 'string') {
+    try {
+      body = JSON.parse(req.body || '{}');
+    } catch {
+      body = {};
+    }
+  } else if (req.body && typeof req.body === 'object') {
+    body = req.body;
+  }
 
   try {
     // 1. Health

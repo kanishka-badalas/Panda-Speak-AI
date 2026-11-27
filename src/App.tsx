@@ -37,13 +37,35 @@ export const App: React.FC = () => {
     // Auto-create guest user if no active session
     try {
       const res = await fetch('/api/auth/guest', { method: 'POST' });
+      if (!res.ok) throw new Error('Guest API failed');
       const data = await res.json();
       if (data.token) {
         localStorage.setItem('pandaspeak_token', data.token);
       }
-      setUser(data.user);
+      if (data.user) {
+        setUser(data.user);
+        return;
+      }
+      throw new Error('No user in response');
     } catch (e) {
-      console.error('Failed to create guest session:', e);
+      console.warn('Using offline guest profile:', e);
+      setUser({
+        id: 'guest-local',
+        name: 'Explorer Panda',
+        email: 'guest@pandaspeak.local',
+        avatar: 'panda_explorer',
+        languageMode: 'hinglish',
+        xp: 100,
+        gems: 120,
+        streakCount: 3,
+        lastActiveDate: new Date().toISOString().split('T')[0],
+        streakFreeze: 1,
+        hearts: 5,
+        maxHearts: 5,
+        level: 1,
+        league: 'Bronze',
+        createdAt: new Date().toISOString(),
+      });
     } finally {
       setIsLoadingUser(false);
     }
