@@ -990,8 +990,8 @@ export const ConversationPage: React.FC<ConversationPageProps> = ({ user, onAwar
                   </div>
                 )}
 
-                {/* 4. GROUP DISCUSSION: PERFORMANCE EVALUATION */}
-                {isAI && msg.gdEvaluation && (
+                {/* 4. GROUP DISCUSSION: PERFORMANCE EVALUATION (hidden when 4-metric speakingEvaluation is shown) */}
+                {isAI && msg.gdEvaluation && !msg.speakingEvaluation && (
                   <div className="rounded-2xl border-2 border-panda-orange/50 bg-panda-card p-3.5 shadow-duo-card space-y-2.5 animate-fadeIn">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-panda-border/60 pb-2">
                       <div className="flex items-center gap-2 text-xs font-black text-panda-orange">
@@ -1104,8 +1104,8 @@ export const ConversationPage: React.FC<ConversationPageProps> = ({ user, onAwar
                   </div>
                 )}
 
-                {/* 5. Grammar Correction */}
-                {isAI && msg.grammarTip && msg.grammarTip.hasMistake && (
+                {/* 5. Grammar Correction (hidden when speakingEvaluation already shows Grammar score + Polished Version) */}
+                {isAI && msg.grammarTip && msg.grammarTip.hasMistake && !msg.speakingEvaluation && (
                   <div className="rounded-xl border-2 border-panda-orange/50 bg-panda-orange/10 p-3 shadow-duo-sm">
                     <div className="flex items-center gap-1.5 text-xs font-extrabold text-panda-orange">
                       <AlertCircle className="h-3.5 w-3.5" />
@@ -1163,8 +1163,8 @@ export const ConversationPage: React.FC<ConversationPageProps> = ({ user, onAwar
                   </div>
                 )}
 
-                {/* 9. Suggested Quick Replies */}
-                {isAI && msg.suggestedQuickReplies && msg.suggestedQuickReplies.length > 0 && (
+                {/* 9. Suggested Quick Replies (hidden in speaking-eval mode so nothing extra is attached below score) */}
+                {isAI && msg.suggestedQuickReplies && msg.suggestedQuickReplies.length > 0 && !msg.speakingEvaluation && (
                   <div className="flex flex-wrap gap-1.5">
                     {msg.suggestedQuickReplies.map((reply, rIdx) => (
                       <button

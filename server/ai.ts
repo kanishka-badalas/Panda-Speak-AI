@@ -1517,7 +1517,8 @@ Sincerely,
   if (scenarioId === 'professional_comm') {
     const userPoint = ctx.reasonMentioned || ctx.topicPhrase || userFocusSnippet;
     const isInterviewPrep = lower.includes('interview') || lower.includes('introduce') || lower.includes('role') || lower.includes('experience');
-    const isClient = lower.includes('client') || lower.includes('presentation') || lower.includes('stakeholder') || lower.includes('customer');
+    const isClientMeetingStory = (lower.includes('meeting') || lower.includes('office')) && (lower.includes('yesterday') || lower.includes('today') || lower.includes('had') || lower.includes('went') || lower.includes('go'));
+    const isClient = !isClientMeetingStory && (lower.includes('client') || lower.includes('presentation') || lower.includes('stakeholder') || lower.includes('customer'));
     const isDelayOrIssue = lower.includes('delay') || lower.includes('bug') || lower.includes('problem') || lower.includes('blocker') || lower.includes('late') || lower.includes('issue');
 
     if (ctx.isQuestion) {
@@ -1581,6 +1582,21 @@ Sincerely,
                   'I align priorities early and send short daily risk updates.',
                   'I break milestones into clear owners and flag blockers early.',
                   'Let us practice handling a tough follow-up question.',
+                ],
+              },
+            },
+          ]
+        : isClientMeetingStory
+        ? [
+            {
+              signature: 'client meeting go',
+              value: {
+                q: isEnglish
+                  ? 'Sounds like an important client meeting! How did the discussion go, and what did they ask you to do next?'
+                  : 'Important client meeting lagti hai! Discussion kaisa raha aur client ne next step kya bola?',
+                replies: [
+                  'The client liked our progress and asked for a follow-up demo on Friday.',
+                  'They raised a few timeline questions, so I promised an updated schedule.',
                 ],
               },
             },
@@ -2191,26 +2207,32 @@ export async function generateAIResponse(params: {
 
   try {
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({
-      model: 'gemini-1.5-flash',
-      systemInstruction: buildSystemInstruction(languageMode, scenarioId, customTopic),
-      generationConfig: {
-        responseMimeType: 'application/json',
-        temperature: 0.7,
-      },
-    });
-
+    const systemInstruction = buildSystemInstruction(languageMode, scenarioId, customTopic);
     const historyForGemini = chatHistory.slice(-8).map((msg) => ({
       role: msg.role === 'model' ? 'model' : 'user',
       parts: [{ text: msg.content }],
     }));
 
-    const chat = model.startChat({
-      history: historyForGemini,
-    });
-
-    const result = await chat.sendMessage(message);
-    const rawText = result.response.text();
+    let rawText = '';
+    try {
+      const model = genAI.getGenerativeModel({
+        model: 'gemini-2.0-flash',
+        systemInstruction,
+        generationConfig: { responseMimeType: 'application/json', temperature: 0.7 },
+      });
+      const chat = model.startChat({ history: historyForGemini });
+      const result = await chat.sendMessage(message);
+      rawText = result.response.text();
+    } catch {
+      const fallbackModel = genAI.getGenerativeModel({
+        model: 'gemini-1.5-flash',
+        systemInstruction,
+        generationConfig: { responseMimeType: 'application/json', temperature: 0.7 },
+      });
+      const chat = fallbackModel.startChat({ history: historyForGemini });
+      const result = await chat.sendMessage(message);
+      rawText = result.response.text();
+    }
     const parsed = JSON.parse(rawText) as AIResponsePayload;
     const computedEval = evaluateSpeakingMetrics(
       message,
