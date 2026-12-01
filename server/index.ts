@@ -367,20 +367,14 @@ if (fs.existsSync(DIST_PATH)) {
   });
 }
 
-const server = app.listen(Number(PORT), '127.0.0.1', () => {
-  console.log(`🐼 PandaSpeak AI Server running at http://localhost:${PORT}`);
+const HOST = '0.0.0.0';
+
+const server = app.listen(Number(PORT), HOST, () => {
+  console.log(`🐼 PandaSpeak AI Server running on ${HOST}:${PORT}`);
   console.log(`✨ AI Coach Ready: English & Hinglish Bilingual Support`);
   console.log(`🔑 Gemini API status: ${process.env.GEMINI_API_KEY ? 'Active' : 'Using intelligent local engine'}`);
 });
 
 server.on('error', (err: any) => {
-  if (err.code === 'EADDRINUSE') {
-    const fallbackPort = Number(PORT) + 1;
-    console.warn(`Port ${PORT} in use, automatically switching to port ${fallbackPort}...`);
-    app.listen(fallbackPort, '127.0.0.1', () => {
-      console.log(`🐼 PandaSpeak AI Server running at http://localhost:${fallbackPort}`);
-    });
-  } else {
-    console.error('Server error:', err);
-  }
+  console.error('Server error:', err);
 });
