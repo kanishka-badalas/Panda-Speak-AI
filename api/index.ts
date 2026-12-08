@@ -255,12 +255,12 @@ export default async function handler(req: any, res: any) {
     // 5. Pronunciation
     if (method === 'POST' && route === '/api/pronunciation/evaluate') {
       const user = getAuthenticatedUser(req);
-      const { targetSentence, spokenSentence } = body;
+      const { targetSentence, spokenSentence, micConfidence } = body;
       if (!targetSentence || typeof targetSentence !== 'string') {
         return res.status(400).json({ error: 'targetSentence is required' });
       }
 
-      const result = evaluatePronunciation(targetSentence, spokenSentence || '');
+      const result = evaluatePronunciation(targetSentence, spokenSentence || '', micConfidence);
       const xpReward = result.accuracyScore >= 75 ? 15 : 5;
       if (user) {
         db.recordUserActivity(user.id, xpReward);

@@ -3,7 +3,6 @@ import { User, LanguageMode } from './types';
 import { TopNav } from './components/navigation/TopNav';
 import { Sidebar, TabType } from './components/navigation/Sidebar';
 import { DashboardPage } from './pages/DashboardPage';
-import { ConversationPage } from './pages/ConversationPage';
 import { PronunciationPage } from './pages/PronunciationPage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -43,18 +42,28 @@ export const App: React.FC = () => {
         localStorage.setItem('pandaspeak_token', data.token);
       }
       if (data.user) {
+        localStorage.setItem('pandaspeak_user_cache', JSON.stringify(data.user));
         setUser(data.user);
         return;
       }
       throw new Error('No user in response');
     } catch (e) {
-      console.warn('Using offline guest profile:', e);
-      setUser({
+      console.warn('Using offline/cached guest profile:', e);
+      const cached = localStorage.getItem('pandaspeak_user_cache');
+      if (cached) {
+        try {
+          setUser(JSON.parse(cached));
+          return;
+        } catch {
+          // ignore corrupt cache
+        }
+      }
+      const fallbackUser: User = {
         id: 'guest-local',
         name: 'Explorer Panda',
         email: 'guest@pandaspeak.local',
         avatar: 'panda_explorer',
-        languageMode: 'hinglish',
+        languageMode: 'english',
         xp: 100,
         gems: 120,
         streakCount: 3,
@@ -65,7 +74,9 @@ export const App: React.FC = () => {
         level: 1,
         league: 'Bronze',
         createdAt: new Date().toISOString(),
-      });
+      };
+      localStorage.setItem('pandaspeak_user_cache', JSON.stringify(fallbackUser));
+      setUser(fallbackUser);
     } finally {
       setIsLoadingUser(false);
     }
@@ -80,12 +91,14 @@ export const App: React.FC = () => {
     setUser((prev) => {
       if (!prev) return null;
       const newXp = prev.xp + xp;
-      return {
+      const updated = {
         ...prev,
         xp: newXp,
         gems: prev.gems + Math.floor(xp / 10),
         level: Math.floor(newXp / 150) + 1,
       };
+      localStorage.setItem('pandaspeak_user_cache', JSON.stringify(updated));
+      return updated;
     });
   };
 
@@ -168,12 +181,8 @@ export const App: React.FC = () => {
             />
           )}
 
-          {activeTab === 'conversation' && (
-            <ConversationPage user={user} onAwardXP={handleAwardXP} />
-          )}
-
           {activeTab === 'pronunciation' && (
-            <PronunciationPage user={user} onAwardXP={handleAwardXP} />
+            <PronunciationPage user={user} onAwardXP={handleAwardXP} onBack={() => setActiveTab('learn')} />
           )}
 
           {activeTab === 'leaderboard' && (

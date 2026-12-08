@@ -85,40 +85,10 @@ export const TopNav: React.FC<TopNavProps> = ({
           </span>
         </button>
 
-        {/* Language Mode Selector (Hinglish-First) */}
-        <div className="relative">
-          <button
-            onClick={() => setLangMenuOpen(!langMenuOpen)}
-            className="flex items-center gap-2 rounded-xl border-2 border-panda-border bg-panda-card px-3 py-1.5 text-xs font-bold text-gray-200 transition-colors hover:border-panda-green"
-          >
-            <Globe className="h-4 w-4 text-panda-green" />
-            <span className="hidden sm:inline">{langLabels[currentLang].name}</span>
-          </button>
-
-          {langMenuOpen && (
-            <div className="absolute right-0 mt-2 w-56 rounded-2xl border-2 border-panda-border bg-panda-card p-2 shadow-2xl z-50">
-              <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">
-                Conversation Language
-              </div>
-              {(['hinglish', 'english', 'hindi'] as LanguageMode[]).map((mode) => (
-                <button
-                  key={mode}
-                  onClick={() => {
-                    onLanguageChange(mode);
-                    setLangMenuOpen(false);
-                  }}
-                  className={`flex w-full flex-col rounded-xl px-3 py-2 text-left transition-colors ${
-                    currentLang === mode
-                      ? 'bg-panda-green/20 text-panda-green font-bold'
-                      : 'text-gray-300 hover:bg-panda-border/40'
-                  }`}
-                >
-                  <span className="text-xs font-extrabold">{langLabels[mode].name}</span>
-                  <span className="text-[10px] text-gray-400">{langLabels[mode].tag}</span>
-                </button>
-              ))}
-            </div>
-          )}
+        {/* Proper English Mode Badge */}
+        <div className="flex items-center gap-1.5 rounded-xl border-2 border-panda-green/40 bg-panda-green/10 px-3 py-1.5 text-xs font-extrabold text-panda-green">
+          <Globe className="h-4 w-4 text-panda-green" />
+          <span className="hidden sm:inline">English</span>
         </div>
 
         {/* Sound Mute Toggle */}

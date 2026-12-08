@@ -74,49 +74,21 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl">
-        {/* Language & Voice Settings */}
+        {/* English Speaking Focus */}
         <div className="rounded-2xl border-2 border-panda-border bg-panda-card p-6 shadow-duo-card space-y-4">
           <div className="flex items-center gap-2">
             <Globe className="h-5 w-5 text-panda-green" />
-            <h2 className="text-sm font-extrabold text-white">Language & Voice Mode</h2>
+            <h2 className="text-sm font-extrabold text-white">Speaking &amp; Voice Mode</h2>
           </div>
           <p className="text-xs text-gray-400">
-            Choose your learning mode. Hinglish uses Roman Hindi script without Devanagari by default.
+            100% immersive English fluency, pronunciation clarity, and tongue twister training.
           </p>
 
-          <div className="space-y-2">
-            {(
-              [
-                {
-                  id: 'hinglish',
-                  title: 'Hinglish (Recommended)',
-                  desc: 'Roman Hindi script + English terminology with Indian English voice.',
-                },
-                {
-                  id: 'english',
-                  title: 'Pure English',
-                  desc: '100% immersive English for advanced learners.',
-                },
-                {
-                  id: 'hindi',
-                  title: 'Hindi Focus',
-                  desc: 'Hindi explanations with Indian voice.',
-                },
-              ] as const
-            ).map((item) => (
-              <button
-                key={item.id}
-                onClick={() => onUpdateLanguage(item.id)}
-                className={`w-full rounded-xl border-2 p-3 text-left transition-all ${
-                  user.languageMode === item.id
-                    ? 'border-panda-green bg-panda-green/20 text-white font-bold'
-                    : 'border-panda-border bg-panda-bg/60 text-gray-300 hover:border-gray-500'
-                }`}
-              >
-                <p className="text-xs font-black">{item.title}</p>
-                <p className="text-[11px] text-gray-400 mt-0.5">{item.desc}</p>
-              </button>
-            ))}
+          <div className="rounded-xl border-2 border-panda-green bg-panda-green/15 p-3.5 text-left">
+            <p className="text-xs font-black text-panda-green">Proper English (Active)</p>
+            <p className="text-[11px] text-gray-300 mt-0.5">
+              Clear articulation, natural rhythm, and live acoustic fluency scoring.
+            </p>
           </div>
         </div>
 

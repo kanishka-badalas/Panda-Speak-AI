@@ -7,7 +7,6 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { db, User } from './db';
 import { CURRICULUM_DATA } from './curriculum';
-import { generateAIResponse, generateTopicOpening, ROLEPLAY_SCENARIOS } from './ai';
 import { evaluatePronunciation } from './pronunciation';
 
 dotenv.config();
@@ -231,73 +230,16 @@ app.post('/api/curriculum/submit', (req, res) => {
   });
 });
 
-// 4. AI Conversation Endpoints
-app.get('/api/ai/scenarios', (req, res) => {
-  res.json({ scenarios: ROLEPLAY_SCENARIOS });
-});
-
-app.post('/api/ai/start-topic', (req, res) => {
-  const user = getAuthenticatedUser(req);
-  const { topic = 'General Communication', languageMode = user?.languageMode || 'english' } = req.body;
-  const opening = generateTopicOpening(topic, languageMode);
-  res.json({
-    topic,
-    opening,
-  });
-});
-
-app.post('/api/ai/chat', async (req, res) => {
-  const user = getAuthenticatedUser(req);
-  const {
-    message,
-    sessionId = `session-${Date.now()}`,
-    scenarioId = 'free_talk',
-    customTopic,
-    languageMode = user?.languageMode || 'hinglish',
-    chatHistory = [],
-  } = req.body;
-
-  if (!message || typeof message !== 'string') {
-    return res.status(400).json({ error: 'Message is required' });
-  }
-
-  try {
-    const aiResponse = await generateAIResponse({
-      message,
-      scenarioId,
-      customTopic,
-      languageMode,
-      chatHistory,
-    });
-
-    // Record user activity (+10 XP per conversation turn)
-    let updatedUser: User | undefined;
-    if (user) {
-      updatedUser = db.recordUserActivity(user.id, 10);
-    }
-
-    res.json({
-      response: aiResponse,
-      sessionId,
-      xpAwarded: 10,
-      user: updatedUser ? { xp: updatedUser.xp, streakCount: updatedUser.streakCount } : undefined,
-    });
-  } catch (err: any) {
-    console.error('AI Chat Error:', err);
-    res.status(500).json({ error: 'Failed to generate AI response' });
-  }
-});
-
-// 5. Pronunciation Practice Endpoints
+// 4. Pronunciation Practice Endpoints
 app.post('/api/pronunciation/evaluate', (req, res) => {
   const user = getAuthenticatedUser(req);
-  const { targetSentence, spokenSentence } = req.body;
+  const { targetSentence, spokenSentence, micConfidence, durationMs, audioMetrics } = req.body;
 
   if (!targetSentence || typeof targetSentence !== 'string') {
     return res.status(400).json({ error: 'targetSentence is required' });
   }
 
-  const result = evaluatePronunciation(targetSentence, spokenSentence || '');
+  const result = evaluatePronunciation(targetSentence, spokenSentence || '', micConfidence, durationMs, audioMetrics);
 
   // Record practice in DB
   if (user) {

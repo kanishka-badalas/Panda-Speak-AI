@@ -142,8 +142,11 @@ export interface WordFeedback {
 
 export interface PronunciationResult {
   accuracyScore: number;
+  pronunciationScore: number;
+  fluencyScore: number;
   grade: 'EXCELLENT' | 'GOOD' | 'NEEDS_PRACTICE';
   feedbackHinglish: string;
+  fluencyFeedback: string;
   phoneticTips: string[];
   words: WordFeedback[];
 }

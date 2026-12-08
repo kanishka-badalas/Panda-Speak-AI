@@ -1,7 +1,7 @@
 import React from 'react';
-import { Compass, MessageSquare, Mic, Trophy, User } from 'lucide-react';
+import { Compass, Mic, Trophy, User } from 'lucide-react';
 
-export type TabType = 'learn' | 'conversation' | 'pronunciation' | 'leaderboard' | 'profile';
+export type TabType = 'learn' | 'pronunciation' | 'leaderboard' | 'profile';
 
 interface SidebarProps {
   activeTab: TabType;
@@ -11,7 +11,6 @@ interface SidebarProps {
 export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange }) => {
   const navItems: Array<{ id: TabType; label: string; icon: React.FC<{ className?: string }> }> = [
     { id: 'learn', label: 'Learn', icon: Compass },
-    { id: 'conversation', label: 'AI Coach', icon: MessageSquare },
     { id: 'pronunciation', label: 'Pronunciation', icon: Mic },
     { id: 'leaderboard', label: 'Leaderboard', icon: Trophy },
     { id: 'profile', label: 'Profile', icon: User },
@@ -19,25 +18,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange }) => {
 
   return (
     <>
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex w-64 flex-col border-r-2 border-panda-border bg-panda-bg px-4 py-6 justify-between flex-shrink-0 min-h-screen sticky top-0">
+      {/* Desktop Left Sidebar */}
+      <aside className="hidden lg:flex h-[calc(100vh-4rem)] w-64 flex-col justify-between border-r-2 border-panda-border bg-panda-bg p-4 sticky top-16">
         <div className="space-y-6">
-          {/* Logo Branding */}
-          <div className="flex items-center gap-3 px-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-panda-card border-2 border-panda-border text-2xl shadow-duo-sm">
-              🐼
-            </div>
-            <div>
-              <h1 className="font-display text-xl font-black tracking-tight text-white">
-                Panda<span className="text-panda-green">Speak</span>
-              </h1>
-              <span className="text-[10px] font-extrabold uppercase tracking-widest text-panda-green">
-                AI English Coach
-              </span>
-            </div>
+          <div className="px-3 pt-2">
+            <span className="text-[11px] font-black uppercase tracking-widest text-gray-500">
+              Navigation
+            </span>
           </div>
-
-          {/* Navigation Links */}
           <nav className="space-y-2">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -61,13 +49,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange }) => {
           </nav>
         </div>
 
-        {/* Mascot Mini Card */}
+        {/* Compact Bao Coach Status Card */}
         <div className="rounded-2xl border-2 border-panda-border bg-panda-card p-4 shadow-duo-card">
           <div className="flex items-center gap-3">
-            <span className="text-2xl">🎋</span>
+            <span className="text-2xl">🐼</span>
             <div>
-              <p className="text-xs font-bold text-white">Coach Bao</p>
-              <p className="text-[11px] text-gray-400">"Speak 10 minutes daily to build natural fluency!"</p>
+              <p className="text-xs font-extrabold text-white">Bao Coach Ready</p>
+              <p className="text-[11px] text-gray-400">Practice 5 mins daily!</p>
             </div>
           </div>
         </div>
@@ -96,4 +84,3 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange }) => {
     </>
   );
 };
-

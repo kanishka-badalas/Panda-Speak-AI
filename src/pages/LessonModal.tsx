@@ -1,11 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { X, Heart, Volume2, Mic, MicOff, CheckCircle2, AlertCircle, Sparkles } from 'lucide-react';
-import { Lesson, Exercise, User } from '../types';
+import { Lesson, Exercise, User, PronunciationResult } from '../types';
+import { evaluatePronunciation } from '../../server/pronunciation';
 import { PandaMascot, MascotEmotion } from '../components/mascot/PandaMascot';
 import { Button } from '../components/ui/Button';
 import { ProgressBar } from '../components/ui/ProgressBar';
-import { voiceService, speechRecognitionService } from '../lib/voice';
+import { voiceService, speechRecognitionService, AudioFluencyMetrics } from '../lib/voice';
+import { playSuccessSound, playBelowAverageSound } from '../lib/soundEffects';
 
 interface LessonModalProps {
   lesson: Lesson;
@@ -24,9 +26,12 @@ export const LessonModal: React.FC<LessonModalProps> = ({
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [reorderedWords, setReorderedWords] = useState<string[]>([]);
   const [spokenText, setSpokenText] = useState<string>('');
+  const [speakEval, setSpeakEval] = useState<PronunciationResult | null>(null);
   const [isListening, setIsListening] = useState<boolean>(false);
   const [isSpeakingReference, setIsSpeakingReference] = useState<boolean>(false);
   const [mascotEmotion, setMascotEmotion] = useState<MascotEmotion>('idle');
+  const listenStartRef = useRef<number | null>(null);
+  const hasEvaluatedSpeechRef = useRef<boolean>(false);
 
   // Check state: 'unanswered' | 'correct' | 'wrong' | 'finished'
   const [status, setStatus] = useState<'unanswered' | 'correct' | 'wrong' | 'finished'>('unanswered');
@@ -40,8 +45,11 @@ export const LessonModal: React.FC<LessonModalProps> = ({
     setSelectedOption(null);
     setReorderedWords([]);
     setSpokenText('');
+    setSpeakEval(null);
     setStatus('unanswered');
     setMascotEmotion('idle');
+    listenStartRef.current = null;
+    hasEvaluatedSpeechRef.current = false;
   }, [currentIndex]);
 
   const handleListenReference = (text: string) => {
@@ -57,28 +65,70 @@ export const LessonModal: React.FC<LessonModalProps> = ({
     });
   };
 
+  const evaluateSpokenSentence = (transcript: string, micConf: number | null, audioMetrics: AudioFluencyMetrics | null) => {
+    if (!currentExercise || hasEvaluatedSpeechRef.current) return;
+    const trimmed = transcript.trim();
+    const durationMs = listenStartRef.current ? Math.max(400, Date.now() - listenStartRef.current) : undefined;
+    listenStartRef.current = null;
+    if (!trimmed) {
+      setMascotEmotion('idle');
+      return;
+    }
+
+    hasEvaluatedSpeechRef.current = true;
+    const result = evaluatePronunciation(currentExercise.targetSentence, trimmed, micConf, durationMs, audioMetrics);
+    setSpeakEval(result);
+
+    const passed = result.accuracyScore >= 55 && result.fluencyScore >= 50;
+    if (passed) {
+      playSuccessSound();
+      setStatus('correct');
+      setMascotEmotion('celebrating');
+      setCorrectAnswersCount((prev) => prev + 1);
+    } else {
+      playBelowAverageSound();
+      setStatus('wrong');
+      setMascotEmotion('encouraging');
+      setHearts((prev) => Math.max(0, prev - 1));
+    }
+  };
+
   const handleToggleMic = () => {
     if (isListening) {
+      const micConf = speechRecognitionService.getLastConfidence();
+      const audioMetrics = speechRecognitionService.getAudioMetrics();
       const captured = speechRecognitionService.stopListening();
+      speechRecognitionService.clearTranscript();
       if (captured) setSpokenText(captured);
       setIsListening(false);
-      setMascotEmotion(captured ? 'thinking' : 'idle');
+      evaluateSpokenSentence(captured, micConf, audioMetrics);
     } else {
       voiceService.stop();
+      speechRecognitionService.clearTranscript();
+      setSpokenText('');
+      setSpeakEval(null);
+      setStatus('unanswered');
+      hasEvaluatedSpeechRef.current = false;
+      listenStartRef.current = Date.now();
       setMascotEmotion('listening');
       const started = speechRecognitionService.startListening({
         lang: 'en-IN',
-        initialTranscript: spokenText,
-        silenceTimeoutMs: 6500,
+        initialTranscript: '',
+        silenceTimeoutMs: 2200,
         onResult: (transcript) => {
           setSpokenText(transcript);
         },
         onSilencePrompt: (snapshot) => {
+          const micConf = speechRecognitionService.getLastConfidence();
+          const audioMetrics = speechRecognitionService.getAudioMetrics();
+          speechRecognitionService.stopListening();
+          speechRecognitionService.clearTranscript();
           if (snapshot) setSpokenText(snapshot);
           setIsListening(false);
-          setMascotEmotion('thinking');
+          evaluateSpokenSentence(snapshot, micConf, audioMetrics);
         },
         onError: () => {
+          listenStartRef.current = null;
           setIsListening(false);
           setMascotEmotion('encouraging');
         },
@@ -87,6 +137,9 @@ export const LessonModal: React.FC<LessonModalProps> = ({
         },
       });
       setIsListening(started);
+      if (!started) {
+        listenStartRef.current = null;
+      }
     }
   };
 
@@ -120,10 +173,12 @@ export const LessonModal: React.FC<LessonModalProps> = ({
     }
 
     if (isCorrect) {
+      playSuccessSound();
       setStatus('correct');
       setMascotEmotion('celebrating');
       setCorrectAnswersCount((prev) => prev + 1);
     } else {
+      playBelowAverageSound();
       setStatus('wrong');
       setMascotEmotion('encouraging');
       setHearts((prev) => Math.max(0, prev - 1));
@@ -188,7 +243,11 @@ export const LessonModal: React.FC<LessonModalProps> = ({
                   {currentExercise.prompt}
                 </h2>
                 <p className="text-sm font-medium text-gray-400">
-                  {currentExercise.promptHinglish}
+                  {currentExercise.type === 'SPEAK_SENTENCE'
+                    ? 'Speak the sentence smoothly in one natural flow.'
+                    : currentExercise.type === 'REORDER_SENTENCE'
+                    ? 'Tap the words in the right order to form a natural sentence.'
+                    : 'Choose the most natural, accurate English phrasing.'}
                 </p>
               </div>
             </div>
@@ -222,14 +281,43 @@ export const LessonModal: React.FC<LessonModalProps> = ({
                       {isListening ? <MicOff className="h-8 w-8" /> : <Mic className="h-8 w-8" />}
                     </button>
                     <span className="text-xs font-bold text-gray-400">
-                      {isListening ? 'Bao is listening... Speak clearly!' : 'Tap mic and speak'}
+                      {isListening
+                        ? 'Speak smoothly in one flow — auto-checks pronunciation & fluency!'
+                        : 'Tap mic & speak the whole sentence (no manual finish needed)'}
                     </span>
                   </div>
 
-                  {spokenText && (
-                    <div className="rounded-xl border border-panda-border bg-panda-bg p-3 text-sm text-gray-200">
-                      <span className="text-xs font-bold text-gray-400">You said: </span>
-                      <span className="font-semibold text-white">"{spokenText}"</span>
+                  {speakEval && (
+                    <div className="rounded-xl border border-panda-border bg-panda-bg/80 p-3.5 text-left space-y-3">
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <div className="rounded-lg border border-panda-border bg-panda-card p-2.5">
+                          <div className="flex items-center justify-between text-[11px] font-extrabold">
+                            <span className="text-panda-green uppercase">Fluency</span>
+                            <span className="text-white">{speakEval.fluencyScore}%</span>
+                          </div>
+                          <div className="mt-1.5 h-1.5 w-full rounded-full bg-panda-border overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-panda-green"
+                              style={{ width: `${speakEval.fluencyScore}%` }}
+                            />
+                          </div>
+                        </div>
+                        <div className="rounded-lg border border-panda-border bg-panda-card p-2.5">
+                          <div className="flex items-center justify-between text-[11px] font-extrabold">
+                            <span className="text-panda-blue uppercase">Vocab &amp; Clarity</span>
+                            <span className="text-white">{speakEval.pronunciationScore}%</span>
+                          </div>
+                          <div className="mt-1.5 h-1.5 w-full rounded-full bg-panda-border overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-panda-blue"
+                              style={{ width: `${speakEval.pronunciationScore}%` }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <p className="text-xs font-semibold text-gray-200">{speakEval.fluencyFeedback}</p>
+                      <p className="text-[11px] text-gray-400">{speakEval.feedbackHinglish}</p>
                     </div>
                   )}
                 </div>
@@ -356,7 +444,7 @@ export const LessonModal: React.FC<LessonModalProps> = ({
             <div className="flex items-center gap-3">
               <CheckCircle2 className="h-8 w-8 text-panda-green" />
               <div>
-                <p className="font-extrabold text-panda-green">Nicely done! Ekdum sahi!</p>
+                <p className="font-extrabold text-panda-green">Nicely done! Spot on!</p>
                 <p className="text-xs text-gray-300">You earned +5 XP for this exercise.</p>
               </div>
             </div>
@@ -383,20 +471,20 @@ export const LessonModal: React.FC<LessonModalProps> = ({
 
           <div className="flex items-center gap-3">
             {status === 'unanswered' ? (
-              <Button
-                variant="green"
-                size="md"
-                onClick={checkAnswer}
-                disabled={
-                  currentExercise?.type === 'SPEAK_SENTENCE'
-                    ? !spokenText
-                    : currentExercise?.type === 'REORDER_SENTENCE'
-                    ? reorderedWords.length === 0
-                    : !selectedOption
-                }
-              >
-                Check Answer
-              </Button>
+              currentExercise?.type !== 'SPEAK_SENTENCE' && (
+                <Button
+                  variant="green"
+                  size="md"
+                  onClick={checkAnswer}
+                  disabled={
+                    currentExercise?.type === 'REORDER_SENTENCE'
+                      ? reorderedWords.length === 0
+                      : !selectedOption
+                  }
+                >
+                  Check Answer
+                </Button>
+              )
             ) : (
               <Button
                 variant={status === 'correct' ? 'green' : 'red'}

@@ -3,6 +3,7 @@ import { Flame, CheckCircle, Lock, Play, Star, Sparkles, BookOpen, Trophy } from
 import { User, Unit, Lesson } from '../types';
 import { CURRICULUM_DATA } from '../../server/curriculum';
 import { PandaMascot } from '../components/mascot/PandaMascot';
+import { BaoTongueTwisterCard } from '../components/mascot/BaoTongueTwisterCard';
 import { Button } from '../components/ui/Button';
 import { ProgressBar } from '../components/ui/ProgressBar';
 import { LessonModal } from './LessonModal';
@@ -18,12 +19,22 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   onRefreshUser,
   onNavigateTab,
 }) => {
-  const [units, setUnits] = useState<Unit[]>(() =>
-    CURRICULUM_DATA.map((u) => ({
+  const getLocalCompletedSet = (): Set<string> => {
+    try {
+      const raw = localStorage.getItem('pandaspeak_completed_lessons');
+      return new Set(raw ? JSON.parse(raw) : []);
+    } catch {
+      return new Set();
+    }
+  };
+
+  const [units, setUnits] = useState<Unit[]>(() => {
+    const done = getLocalCompletedSet();
+    return CURRICULUM_DATA.map((u) => ({
       ...u,
-      lessons: u.lessons.map((l) => ({ ...l, isCompleted: false, isUnlocked: true })),
-    }))
-  );
+      lessons: u.lessons.map((l) => ({ ...l, isCompleted: done.has(l.id), isUnlocked: true })),
+    }));
+  });
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
@@ -51,6 +62,17 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
   const handleLessonComplete = async (xpEarned: number) => {
     if (!activeLesson) return;
+
+    // Persist locally immediately so progress survives Vercel cold starts
+    const done = getLocalCompletedSet();
+    done.add(activeLesson.id);
+    localStorage.setItem('pandaspeak_completed_lessons', JSON.stringify(Array.from(done)));
+    setUnits((prev) =>
+      prev.map((u) => ({
+        ...u,
+        lessons: u.lessons.map((l) => (l.id === activeLesson.id ? { ...l, isCompleted: true } : l)),
+      }))
+    );
 
     try {
       await fetch('/api/curriculum/submit', {
@@ -121,9 +143,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => onNavigateTab('conversation')}
+                    onClick={() => onNavigateTab('pronunciation')}
                   >
-                    AI Coach & Topics
+                    Pronunciation Clinic
                   </Button>
                 </div>
               </div>
@@ -136,77 +158,107 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
 
           {/* Unit Stream */}
-          {units.map((unit, uIdx) => (
-            <div key={unit.id} className="space-y-6">
-              {/* Unit Header Card */}
-              <div className="rounded-2xl border-2 border-panda-green-dark bg-panda-green p-5 text-white shadow-duo-green">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="text-xs font-black uppercase tracking-wider text-emerald-100">
-                      Unit {uIdx + 1}
-                    </span>
-                    <h2 className="font-display text-xl font-black text-white">
-                      {unit.title}
-                    </h2>
-                    <p className="text-xs font-semibold text-emerald-100">
-                      {unit.titleHinglish}
-                    </p>
-                  </div>
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20 text-2xl shadow-inner">
-                    🎋
-                  </div>
-                </div>
-              </div>
+          {(() => {
+            let globalLevelNum = 0;
+            const firstIncompleteId = units.flatMap((u) => u.lessons).find((l) => !l.isCompleted)?.id;
+            return units.map((unit, uIdx) => {
+              const completedInUnit = unit.lessons.filter((l) => l.isCompleted).length;
+              const unitPct = unit.lessons.length > 0 ? Math.round((completedInUnit / unit.lessons.length) * 100) : 0;
 
-              {/* Learning Nodes Path (Curved Zig-Zag Flow) */}
-              <div className="flex flex-col items-center space-y-6 py-4">
-                {unit.lessons.map((lesson, lIdx) => {
-                  const isCompleted = lesson.isCompleted;
-                  // Zig zag horizontal offset
-                  const offsets = ['translate-x-0', 'translate-x-8', 'translate-x-0', '-translate-x-8'];
-                  const offsetClass = offsets[lIdx % offsets.length];
-
-                  return (
-                    <div
-                      key={lesson.id}
-                      className={`flex flex-col items-center ${offsetClass} transition-transform`}
-                    >
-                      {/* Node Button */}
-                      <button
-                        onClick={() => setActiveLesson(lesson)}
-                        className={`group relative flex h-20 w-20 items-center justify-center rounded-full border-b-4 transition-all duration-150 active:translate-y-1 active:border-b-0 ${
-                          isCompleted
-                            ? 'border-panda-yellow-dark bg-panda-yellow text-white shadow-duo-orange'
-                            : 'border-panda-green-dark bg-panda-green text-white hover:scale-105 shadow-duo-green'
-                        }`}
-                      >
-                        {isCompleted ? (
-                          <CheckCircle className="h-9 w-9 text-white stroke-[2.5]" />
-                        ) : (
-                          <Star className="h-9 w-9 fill-white text-white" />
-                        )}
-
-                        {/* Floating Crown / XP badge */}
-                        <div className="absolute -top-2 -right-2 rounded-full border border-panda-border bg-panda-card px-1.5 py-0.5 text-[10px] font-extrabold text-panda-yellow shadow-duo-sm">
-                          +{lesson.xpReward} XP
-                        </div>
-                      </button>
-
-                      {/* Lesson Title Tag */}
-                      <div className="mt-2 text-center max-w-[160px]">
-                        <p className="text-xs font-extrabold text-white">
-                          {lesson.title}
-                        </p>
-                        <p className="text-[10px] font-semibold text-gray-400">
-                          {lesson.titleHinglish}
+              return (
+                <div key={unit.id} className="space-y-6">
+                  {/* Unit Header Card */}
+                  <div className="rounded-2xl border-2 border-panda-green-dark bg-panda-green p-5 text-white shadow-duo-green space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <span className="text-xs font-black uppercase tracking-wider text-emerald-100">
+                          Unit {uIdx + 1} • {completedInUnit}/{unit.lessons.length} Levels
+                        </span>
+                        <h2 className="font-display text-xl font-black text-white">
+                          {unit.title}
+                        </h2>
+                        <p className="text-xs font-semibold text-emerald-100">
+                          {unit.description}
                         </p>
                       </div>
+                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20 text-2xl shadow-inner">
+                        🎋
+                      </div>
                     </div>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+                    <div className="h-2 w-full rounded-full bg-black/20 overflow-hidden">
+                      <div
+                        className="h-2 rounded-full bg-white transition-all duration-500"
+                        style={{ width: `${unitPct}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Learning Nodes Path (Curved Zig-Zag Flow) */}
+                  <div className="flex flex-col items-center space-y-7 py-4">
+                    {unit.lessons.map((lesson, lIdx) => {
+                      globalLevelNum += 1;
+                      const currentLevel = globalLevelNum;
+                      const isCompleted = lesson.isCompleted;
+                      const isNextUp = lesson.id === firstIncompleteId;
+                      const offsets = ['translate-x-0', 'translate-x-8', 'translate-x-0', '-translate-x-8'];
+                      const offsetClass = offsets[lIdx % offsets.length];
+
+                      return (
+                        <div
+                          key={lesson.id}
+                          className={`relative flex flex-col items-center ${offsetClass} transition-transform`}
+                        >
+                          {isNextUp && (
+                            <div className="mb-2 animate-bounce rounded-xl border-2 border-panda-green bg-panda-card px-3 py-1 text-[10px] font-black uppercase tracking-wider text-panda-green shadow-duo-sm">
+                              Start Level {currentLevel}
+                            </div>
+                          )}
+
+                          {/* Node Button */}
+                          <button
+                            onClick={() => setActiveLesson(lesson)}
+                            className={`group relative flex h-20 w-20 items-center justify-center rounded-full border-b-4 transition-all duration-150 active:translate-y-1 active:border-b-0 ${
+                              isCompleted
+                                ? 'border-panda-yellow-dark bg-panda-yellow text-white shadow-duo-orange'
+                                : isNextUp
+                                ? 'border-panda-green-dark bg-panda-green text-white ring-4 ring-panda-green/35 hover:scale-105 shadow-duo-green'
+                                : 'border-panda-green-dark bg-panda-green text-white hover:scale-105 shadow-duo-green'
+                            }`}
+                          >
+                            {isCompleted ? (
+                              <CheckCircle className="h-9 w-9 text-white stroke-[2.5]" />
+                            ) : (
+                              <Star className="h-9 w-9 fill-white text-white" />
+                            )}
+
+                            {/* Level Number Badge */}
+                            <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full border border-panda-border bg-panda-bg px-2 py-0.5 text-[9px] font-black text-white whitespace-nowrap shadow-duo-sm">
+                              LVL {currentLevel}
+                            </div>
+
+                            {/* Floating XP badge */}
+                            <div className="absolute -top-2 -right-2 rounded-full border border-panda-border bg-panda-card px-1.5 py-0.5 text-[10px] font-extrabold text-panda-yellow shadow-duo-sm">
+                              +{lesson.xpReward} XP
+                            </div>
+                          </button>
+
+                          {/* Lesson Title Tag */}
+                          <div className="mt-3 text-center max-w-[175px]">
+                            <p className="text-xs font-extrabold text-white">
+                              {lesson.title}
+                            </p>
+                            <p className="text-[10px] font-semibold text-gray-400">
+                              {lesson.description}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            });
+          })()}
         </div>
 
         {/* Right Sidebar: Gamification, Streaks & Daily Quests */}
@@ -258,19 +310,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             </div>
           </div>
 
-          {/* Bao's Daily Hinglish Tip of the Day */}
-          <div className="rounded-2xl border-2 border-panda-green/50 bg-panda-card p-6 shadow-duo-card space-y-3">
-            <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-panda-green">
-              <span>🎋</span>
-              <span>Bao's Daily Fluency Tip</span>
-            </div>
-            <p className="text-xs font-bold text-white leading-relaxed">
-              "Never say: 'I have a doubt'. Native English speakers say: 'I have a question'!"
-            </p>
-            <p className="text-[11px] text-gray-400">
-              In international business, "doubt" means suspicion. Say "question" when you need clarification!
-            </p>
-          </div>
+          {/* Bao's Interactive Tongue Twister (replaces static daily tip) */}
+          <BaoTongueTwisterCard />
 
           {/* Daily Quests */}
           <div className="rounded-2xl border-2 border-panda-border bg-panda-card p-6 shadow-duo-card space-y-4">

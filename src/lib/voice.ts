@@ -48,50 +48,48 @@ class VoiceService {
     const all = this.getVoices();
     if (all.length === 0) return null;
 
-    if (languageMode === 'hinglish' || languageMode === 'english') {
-      const preferredNames = ['Neerja', 'Heera', 'Ravi', 'Priya', 'Hemant', 'Kalpana'];
-      for (const name of preferredNames) {
-        const v = all.find((voice) => voice.name.includes(name) && voice.lang.toLowerCase().includes('en'));
-        if (v) return v;
+    const targetIsHindi = languageMode === 'hindi';
+    const isNeural = (name: string) => /\b(natural|online|neural)\b/i.test(name);
+    const isLegacyRobotic = (name: string) =>
+      !isNeural(name) && /\b(david|zira|mark|hemant|kalpana|heera|ravi)\b/i.test(name);
+
+    let bestVoice: SpeechSynthesisVoice | null = null;
+    let bestScore = -Infinity;
+
+    for (const voice of all) {
+      const name = voice.name || '';
+      const lang = (voice.lang || '').toLowerCase().replace('_', '-');
+      let score = 0;
+
+      // 1. Strongly prefer Neural / Online / Google voices over legacy robotic desktop voices
+      if (isNeural(name)) score += 120;
+      else if (/\bgoogle\b/i.test(name)) score += 80;
+      if (isLegacyRobotic(name)) score -= 60;
+
+      // 2. Language & locale matching
+      if (targetIsHindi) {
+        if (lang === 'hi-in' || lang.startsWith('hi')) score += 90;
+        else if (lang === 'en-in') score += 35;
+        else score -= 40;
+      } else {
+        if (lang === 'en-in') score += 85;
+        else if (lang.startsWith('en')) score += 45;
+        else if (lang.startsWith('hi') && languageMode === 'hinglish') score += 20;
+        else score -= 40;
       }
 
-      const anyIndianEn = all.find((v) => v.lang.toLowerCase() === 'en-in');
-      if (anyIndianEn) return anyIndianEn;
-
-      const anyIndianEnBroad = all.find(
-        (v) => v.lang.toLowerCase().includes('en-in') || v.lang.toLowerCase().includes('en_in')
-      );
-      if (anyIndianEnBroad) return anyIndianEnBroad;
-
-      const naturalOnline = all.find(
-        (v) =>
-          (v.name.includes('Google') ||
-            v.name.includes('Microsoft') ||
-            v.name.includes('Natural') ||
-            v.name.includes('Online')) &&
-          v.lang.startsWith('en')
-      );
-      if (naturalOnline) return naturalOnline;
-
-      const anyEn = all.find((v) => v.lang.startsWith('en'));
-      if (anyEn) return anyEn;
-    } else {
-      const hindiNames = ['Swara', 'Madhur', 'Hemant', 'Kalpana', 'Google हिन्दी', 'Microsoft'];
-      for (const name of hindiNames) {
-        const v = all.find((voice) => voice.name.includes(name));
-        if (v) return v;
+      // 3. Preferred warm Indian voices (especially Swara, Neerja, Prabhat, Madhur)
+      if (/\b(swara|neerja|prabhat|madhur|ananya|kavya)\b/i.test(name)) {
+        score += 35;
       }
 
-      const hindiVoice = all.find(
-        (v) => v.lang.toLowerCase().startsWith('hi') || v.name.toLowerCase().includes('hindi')
-      );
-      if (hindiVoice) return hindiVoice;
-
-      const indEn = all.find((v) => v.lang.toLowerCase().includes('en-in'));
-      if (indEn) return indEn;
+      if (score > bestScore) {
+        bestScore = score;
+        bestVoice = voice;
+      }
     }
 
-    return all[0] || null;
+    return bestVoice || all[0] || null;
   }
 
   public speak(text: string, options: VoiceOptions = {}): () => void {
@@ -103,11 +101,14 @@ class VoiceService {
     this.stop();
 
     const cleanSpeech = text
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
       .replace(/[*_#`~\[\]]/g, '')
       .replace(/https?:\/\/\S+/g, '')
+      .replace(/[—–]/g, ', ')
       .replace(/\n{2,}/g, '. ')
       .replace(/\n/g, ' ')
       .replace(/Subject:\s*/gi, 'Subject line: ')
+      .replace(/\s+/g, ' ')
       .trim();
 
     if (!cleanSpeech) {
@@ -115,21 +116,24 @@ class VoiceService {
       return () => {};
     }
 
-    const speechText = cleanSpeech.length > 400 ? cleanSpeech.slice(0, 400) + '...' : cleanSpeech;
+    const speechText = cleanSpeech.length > 420 ? cleanSpeech.slice(0, 420) + '...' : cleanSpeech;
+    const hasDevanagari = /[\u0900-\u097F]/.test(speechText);
+    const effectiveMode = hasDevanagari ? 'hindi' : options.languageMode || 'hinglish';
 
     const utterance = new SpeechSynthesisUtterance(speechText);
     this.currentUtterance = utterance;
 
-    const voice = this.findBestVoice(options.languageMode || 'hinglish');
+    const voice = this.findBestVoice(effectiveMode);
     if (voice) {
       utterance.voice = voice;
       utterance.lang = voice.lang;
     } else {
-      utterance.lang = options.languageMode === 'hindi' ? 'hi-IN' : 'en-IN';
+      utterance.lang = effectiveMode === 'hindi' ? 'hi-IN' : 'en-IN';
     }
 
-    utterance.rate = options.rate ?? 0.92;
-    utterance.pitch = options.pitch ?? 1.05;
+    // Natural conversational cadence (avoid stretched/pitched-up robotic sound)
+    utterance.rate = options.rate ?? 1.0;
+    utterance.pitch = options.pitch ?? 1.0;
     utterance.volume = options.volume ?? 1.0;
 
     utterance.onstart = () => {
@@ -225,6 +229,14 @@ export interface RecognitionOptions {
   onEnd?: (finalTranscript: string) => void;
 }
 
+export interface AudioFluencyMetrics {
+  pauseCount: number;
+  maxPauseMs: number;
+  activeSpeechRatio: number;
+  articulationClarity: number;
+  wordConfidences: Record<string, number>;
+}
+
 export class SpeechRecognitionService {
   private recognition: any = null;
   private isListening: boolean = false;
@@ -235,6 +247,19 @@ export class SpeechRecognitionService {
   private restartTimer: ReturnType<typeof setTimeout> | null = null;
   private activeOptions: RecognitionOptions | null = null;
   private hasSpokenInSession: boolean = false;
+  private confidenceSamples: number[] = [];
+  private wordConfidences: Record<string, number> = {};
+  private noiseCancelStream: MediaStream | null = null;
+  private noiseSuppressionActive: boolean = false;
+  private audioCtx: AudioContext | null = null;
+  private audioSamplerTimer: ReturnType<typeof setInterval> | null = null;
+  private speechStartedAudio: boolean = false;
+  private totalAudioFrames: number = 0;
+  private voicedAudioFrames: number = 0;
+  private silentStreakMs: number = 0;
+  private pauseCount: number = 0;
+  private maxPauseMs: number = 0;
+  private rmsSamples: number[] = [];
 
   constructor() {
     this.initRecognitionInstance();
@@ -254,6 +279,98 @@ export class SpeechRecognitionService {
 
   public isSupported(): boolean {
     return Boolean(this.recognition);
+  }
+
+  private async enableNoiseCancellation(): Promise<void> {
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) return;
+    if (this.noiseCancelStream) {
+      this.noiseSuppressionActive = true;
+      return;
+    }
+    try {
+      this.noiseCancelStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      });
+      this.noiseSuppressionActive = true;
+      this.startAudioMonitor(this.noiseCancelStream);
+    } catch {
+      // Non-fatal: SpeechRecognition may still run if user grants mic directly
+      this.noiseSuppressionActive = false;
+    }
+  }
+
+  private startAudioMonitor(stream: MediaStream): void {
+    this.stopAudioMonitor();
+    if (typeof window === 'undefined') return;
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+
+    try {
+      const ctx = new AudioCtx();
+      this.audioCtx = ctx;
+      const source = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 512;
+      source.connect(analyser);
+      const data = new Uint8Array(analyser.fftSize);
+
+      this.audioSamplerTimer = setInterval(() => {
+        analyser.getByteTimeDomainData(data);
+        let sumSq = 0;
+        for (let i = 0; i < data.length; i++) {
+          const norm = (data[i] - 128) / 128;
+          sumSq += norm * norm;
+        }
+        const rms = Math.sqrt(sumSq / data.length);
+        const isVoiced = rms > 0.018;
+
+        if (isVoiced) {
+          if (!this.speechStartedAudio) {
+            this.speechStartedAudio = true;
+          } else if (this.silentStreakMs >= 320) {
+            this.pauseCount += 1;
+            this.maxPauseMs = Math.max(this.maxPauseMs, this.silentStreakMs);
+          }
+          this.silentStreakMs = 0;
+          this.voicedAudioFrames += 1;
+          this.totalAudioFrames += 1;
+          this.rmsSamples.push(rms);
+        } else if (this.speechStartedAudio) {
+          this.silentStreakMs += 80;
+          this.totalAudioFrames += 1;
+        }
+      }, 80);
+    } catch {
+      // Non-fatal if AudioContext cannot start
+    }
+  }
+
+  private stopAudioMonitor(): void {
+    if (this.audioSamplerTimer) {
+      clearInterval(this.audioSamplerTimer);
+      this.audioSamplerTimer = null;
+    }
+    if (this.audioCtx) {
+      this.audioCtx.close().catch(() => {});
+      this.audioCtx = null;
+    }
+  }
+
+  private stopNoiseCancellationStream(): void {
+    this.stopAudioMonitor();
+    if (this.noiseCancelStream) {
+      this.noiseCancelStream.getTracks().forEach((t) => t.stop());
+      this.noiseCancelStream = null;
+    }
+    this.noiseSuppressionActive = false;
+  }
+
+  public isNoiseSuppressionActive(): boolean {
+    return this.noiseSuppressionActive;
   }
 
   private clearTimers() {
@@ -301,6 +418,7 @@ export class SpeechRecognitionService {
   private pauseForConfirmation() {
     this.shouldKeepListening = false;
     this.clearTimers();
+    this.stopNoiseCancellationStream();
     this.accumulatedTranscript = this.getCombinedTranscript();
     this.currentInterim = '';
     if (this.recognition && this.isListening) {
@@ -317,6 +435,9 @@ export class SpeechRecognitionService {
     if (!this.recognition) return;
 
     this.recognition.onresult = (event: any) => {
+      // Ignore any trailing async events after stopListening() or pauseForConfirmation()
+      if (!this.shouldKeepListening) return;
+
       let sessionFinal = '';
       let sessionInterim = '';
 
@@ -327,6 +448,26 @@ export class SpeechRecognitionService {
         const text = (best?.transcript || resultItem[0]?.transcript || '').trim();
 
         if (!text) continue;
+        const conf = typeof best?.confidence === 'number' ? best.confidence : 0;
+        // Ignore ultra-low-confidence background noise bursts on single short noise words
+        if (resultItem.isFinal && conf > 0 && conf < 0.38 && text.split(/\s+/).length <= 1 && text.length <= 3) {
+          continue;
+        }
+        if (conf > 0) {
+          this.confidenceSamples.push(conf);
+          if (resultItem.isFinal) {
+            const confPct = Math.round(conf * 100);
+            const segWords = text
+              .toLowerCase()
+              .replace(/[^a-z0-9'\s]/g, '')
+              .split(/\s+/)
+              .filter(Boolean);
+            segWords.forEach((w) => {
+              const prev = this.wordConfidences[w];
+              this.wordConfidences[w] = prev === undefined ? confPct : Math.min(prev, confPct);
+            });
+          }
+        }
         if (resultItem.isFinal) {
           sessionFinal += (sessionFinal ? ' ' : '') + text;
         } else {
@@ -459,12 +600,16 @@ export class SpeechRecognitionService {
     this.accumulatedTranscript = (options.initialTranscript || '').trim();
     this.currentInterim = '';
     this.hasSpokenInSession = Boolean(this.accumulatedTranscript);
+    this.confidenceSamples = [];
     this.shouldKeepListening = true;
 
     this.recognition.lang = options.lang || 'en-IN';
     this.recognition.continuous = true;
     this.recognition.interimResults = true;
     this.bindHandlers();
+
+    // Activate WebRTC hardware/software noise cancellation + echo cancellation in background
+    void this.enableNoiseCancellation();
 
     try {
       this.recognition.start();
@@ -484,13 +629,14 @@ export class SpeechRecognitionService {
   public stopListening(): string {
     this.shouldKeepListening = false;
     this.clearTimers();
+    this.stopNoiseCancellationStream();
     const finalText = this.getCombinedTranscript();
     this.accumulatedTranscript = finalText;
     this.currentInterim = '';
 
     if (this.recognition && this.isListening) {
       try {
-        this.recognition.stop();
+        this.recognition.abort();
       } catch {
         // ignore
       }
@@ -500,8 +646,59 @@ export class SpeechRecognitionService {
     return finalText;
   }
 
+  public clearTranscript() {
+    this.accumulatedTranscript = '';
+    this.currentInterim = '';
+    this.hasSpokenInSession = false;
+    this.confidenceSamples = [];
+    this.wordConfidences = {};
+    this.speechStartedAudio = false;
+    this.totalAudioFrames = 0;
+    this.voicedAudioFrames = 0;
+    this.silentStreakMs = 0;
+    this.pauseCount = 0;
+    this.maxPauseMs = 0;
+    this.rmsSamples = [];
+  }
+
+  public getAudioMetrics(): AudioFluencyMetrics | null {
+    const hasAudio = this.totalAudioFrames >= 3 && this.rmsSamples.length > 0;
+    const hasWordConf = Object.keys(this.wordConfidences).length > 0;
+    if (!hasAudio && !hasWordConf) return null;
+
+    const activeSpeechRatio = hasAudio
+      ? Math.min(1, this.voicedAudioFrames / Math.max(1, this.totalAudioFrames))
+      : 0.75;
+
+    let articulationClarity = 78;
+    if (this.rmsSamples.length > 0) {
+      const avgRms = this.rmsSamples.reduce((a, b) => a + b, 0) / this.rmsSamples.length;
+      const variance =
+        this.rmsSamples.reduce((acc, v) => acc + Math.pow(v - avgRms, 2), 0) / this.rmsSamples.length;
+      const stdDev = Math.sqrt(variance);
+      // Clear, well-projected articulation has healthy RMS (0.04-0.20) & dynamic consonant/vowel contrast
+      const volumeScore = Math.min(1, avgRms / 0.085) * 65;
+      const contrastScore = Math.min(1, stdDev / 0.035) * 35;
+      articulationClarity = Math.max(30, Math.min(98, Math.round(volumeScore + contrastScore)));
+    }
+
+    return {
+      pauseCount: this.pauseCount,
+      maxPauseMs: this.maxPauseMs,
+      activeSpeechRatio: Number(activeSpeechRatio.toFixed(2)),
+      articulationClarity,
+      wordConfidences: { ...this.wordConfidences },
+    };
+  }
+
   public getAccumulatedTranscript(): string {
     return this.getCombinedTranscript();
+  }
+
+  public getLastConfidence(): number | null {
+    if (this.confidenceSamples.length === 0) return null;
+    const avg = this.confidenceSamples.reduce((a, b) => a + b, 0) / this.confidenceSamples.length;
+    return Math.round(avg * 100);
   }
 
   public getIsListening(): boolean {

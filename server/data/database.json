@@ -331,15 +331,15 @@
       "passwordHash": "",
       "avatar": "panda_explorer",
       "languageMode": "hinglish",
-      "xp": 535,
-      "gems": 163,
-      "streakCount": 5,
-      "lastActiveDate": "2026-11-27",
-      "streakFreeze": 1,
+      "xp": 965,
+      "gems": 196,
+      "streakCount": 1,
+      "lastActiveDate": "2026-12-08",
+      "streakFreeze": 0,
       "hearts": 5,
       "maxHearts": 5,
-      "level": 4,
-      "league": "Silver",
+      "level": 7,
+      "league": "Gold",
       "createdAt": "2026-11-25T08:19:19.749Z"
     }
   ],
@@ -368,12 +368,965 @@
       "completed": true,
       "score": 100,
       "accuracy": 95,
+      "attempts": 3,
+      "updatedAt": "2026-12-08T13:31:11.488Z"
+    },
+    {
+      "userId": "guest-1795594759749-4whv5",
+      "lessonId": "u6-l1",
+      "completed": true,
+      "score": 100,
+      "accuracy": 95,
       "attempts": 1,
-      "updatedAt": "2026-11-26T13:01:48.746Z"
+      "updatedAt": "2026-12-03T15:58:20.047Z"
+    },
+    {
+      "userId": "guest-1795594759749-4whv5",
+      "lessonId": "u1-l1",
+      "completed": true,
+      "score": 100,
+      "accuracy": 95,
+      "attempts": 2,
+      "updatedAt": "2026-12-04T09:01:25.286Z"
+    },
+    {
+      "userId": "guest-1795594759749-4whv5",
+      "lessonId": "u4-l2",
+      "completed": true,
+      "score": 100,
+      "accuracy": 95,
+      "attempts": 1,
+      "updatedAt": "2026-12-08T13:34:11.914Z"
     }
   ],
   "sessions": [],
   "pronunciations": [
+    {
+      "id": "pr-1796739293998",
+      "userId": "guest-1795594759749-4whv5",
+      "targetSentence": "Good morning, how have you been doing lately?",
+      "spokenSentence": "Good morning. How have you been doing lately?",
+      "accuracyScore": 70,
+      "phoneticFeedback": "Good attempt! Smooth out any pauses and sharpen the highlighted words to score higher.",
+      "wordFeedback": [
+        {
+          "word": "good",
+          "spokenWord": "good",
+          "status": "correct"
+        },
+        {
+          "word": "morning",
+          "spokenWord": "morning",
+          "status": "minor_error",
+          "tip": "Low vocal clarity (89%) — pronounce \"morning\" more clearly."
+        },
+        {
+          "word": "how",
+          "spokenWord": "how",
+          "status": "correct"
+        },
+        {
+          "word": "have",
+          "spokenWord": "have",
+          "status": "correct"
+        },
+        {
+          "word": "you",
+          "spokenWord": "you",
+          "status": "correct"
+        },
+        {
+          "word": "been",
+          "spokenWord": "been",
+          "status": "correct"
+        },
+        {
+          "word": "doing",
+          "spokenWord": "doing",
+          "status": "correct"
+        },
+        {
+          "word": "lately",
+          "spokenWord": "lately",
+          "status": "minor_error",
+          "tip": "Low vocal clarity (89%) — pronounce \"lately\" more clearly."
+        }
+      ],
+      "timestamp": "2026-12-08T14:14:53.999Z"
+    },
+    {
+      "id": "pr-1796739277298",
+      "userId": "guest-1795594759749-4whv5",
+      "targetSentence": "We witnessed very wonderful variations in the valley.",
+      "spokenSentence": "We witness very wonderful variations in the valley.",
+      "accuracyScore": 56,
+      "phoneticFeedback": "Your speech sounded choppy or some words were unclear. Listen to the audio and repeat in one smooth flow.",
+      "wordFeedback": [
+        {
+          "word": "we",
+          "spokenWord": "we",
+          "status": "correct"
+        },
+        {
+          "word": "witnessed",
+          "spokenWord": "witness",
+          "status": "mispronounced",
+          "tip": "Mispronounced: heard \"witness\" instead of \"witnessed\"."
+        },
+        {
+          "word": "very",
+          "spokenWord": "very",
+          "status": "correct"
+        },
+        {
+          "word": "wonderful",
+          "spokenWord": "wonderful",
+          "status": "minor_error",
+          "tip": "Low vocal clarity (87%) — pronounce \"wonderful\" more clearly."
+        },
+        {
+          "word": "variations",
+          "spokenWord": "variations",
+          "status": "minor_error",
+          "tip": "Low vocal clarity (87%) — pronounce \"variations\" more clearly."
+        },
+        {
+          "word": "in",
+          "spokenWord": "in",
+          "status": "correct"
+        },
+        {
+          "word": "the",
+          "spokenWord": "the",
+          "status": "correct"
+        },
+        {
+          "word": "valley",
+          "spokenWord": "valley",
+          "status": "minor_error",
+          "tip": "Low vocal clarity (87%) — pronounce \"valley\" more clearly."
+        }
+      ],
+      "timestamp": "2026-12-08T14:14:37.298Z"
+    },
+    {
+      "id": "pr-1796374642412",
+      "userId": "guest-1795594759749-4whv5",
+      "targetSentence": "Please leave the cheap sheep near the deep ship.",
+      "spokenSentence": "please leave the cheap sheep near the deep ship dekho",
+      "accuracyScore": 72,
+      "phoneticFeedback": "Achha attempt! Highlighted words ko aur clearly bolkar fluency & clarity dono improve karein.",
+      "wordFeedback": [
+        {
+          "word": "please",
+          "spokenWord": "please",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"please\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "leave",
+          "spokenWord": "leave",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"leave\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "the",
+          "spokenWord": "the",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"the\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "cheap",
+          "spokenWord": "cheap",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"cheap\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "sheep",
+          "spokenWord": "sheep",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"sheep\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "near",
+          "spokenWord": "near",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"near\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "the",
+          "spokenWord": "the",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"the\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "deep",
+          "spokenWord": "deep",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"deep\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "ship",
+          "spokenWord": "ship",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"ship\" ko aur saaf pronounce karein."
+        }
+      ],
+      "timestamp": "2026-12-04T08:57:22.412Z"
+    },
+    {
+      "id": "pr-1796374627453",
+      "userId": "guest-1795594759749-4whv5",
+      "targetSentence": "Please leave the cheap sheep near the deep ship.",
+      "spokenSentence": "Please leave the cheap sheep near the deep sip.",
+      "accuracyScore": 63,
+      "phoneticFeedback": "Kuch words galat/unclear bole gaye ya flow toota. Audio sunke har word clearly repeat karein.",
+      "wordFeedback": [
+        {
+          "word": "please",
+          "spokenWord": "please",
+          "status": "minor_error",
+          "tip": "Unclear audio (56% clarity) — \"please\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "leave",
+          "spokenWord": "leave",
+          "status": "minor_error",
+          "tip": "Unclear audio (56% clarity) — \"leave\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "the",
+          "spokenWord": "the",
+          "status": "minor_error",
+          "tip": "Unclear audio (56% clarity) — \"the\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "cheap",
+          "spokenWord": "cheap",
+          "status": "minor_error",
+          "tip": "Unclear audio (56% clarity) — \"cheap\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "sheep",
+          "spokenWord": "sheep",
+          "status": "minor_error",
+          "tip": "Unclear audio (56% clarity) — \"sheep\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "near",
+          "spokenWord": "near",
+          "status": "minor_error",
+          "tip": "Unclear audio (56% clarity) — \"near\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "the",
+          "spokenWord": "the",
+          "status": "minor_error",
+          "tip": "Unclear audio (56% clarity) — \"the\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "deep",
+          "spokenWord": "deep",
+          "status": "minor_error",
+          "tip": "Unclear audio (56% clarity) — \"deep\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "ship",
+          "spokenWord": "sip",
+          "status": "mispronounced",
+          "tip": "Wrong/unclear: \"sip\" suna gaya, sahi word \"ship\" hai."
+        }
+      ],
+      "timestamp": "2026-12-04T08:57:07.453Z"
+    },
+    {
+      "id": "pr-1796374587773",
+      "userId": "guest-1795594759749-4whv5",
+      "targetSentence": "Please leave the cheap sheep near the deep ship.",
+      "spokenSentence": "please leave the chief seat near the deep sip",
+      "accuracyScore": 60,
+      "phoneticFeedback": "Kuch words galat/unclear bole gaye ya flow toota. Audio sunke har word clearly repeat karein.",
+      "wordFeedback": [
+        {
+          "word": "please",
+          "spokenWord": "please",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"please\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "leave",
+          "spokenWord": "leave",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"leave\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "the",
+          "spokenWord": "the",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"the\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "cheap",
+          "spokenWord": "chief",
+          "status": "mispronounced",
+          "tip": "Wrong/unclear: \"chief\" suna gaya, sahi word \"cheap\" hai."
+        },
+        {
+          "word": "sheep",
+          "spokenWord": "seat",
+          "status": "mispronounced",
+          "tip": "Wrong/unclear: \"seat\" suna gaya, sahi word \"sheep\" hai."
+        },
+        {
+          "word": "near",
+          "spokenWord": "near",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"near\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "the",
+          "spokenWord": "the",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"the\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "deep",
+          "spokenWord": "deep",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"deep\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "ship",
+          "spokenWord": "sip",
+          "status": "mispronounced",
+          "tip": "Wrong/unclear: \"sip\" suna gaya, sahi word \"ship\" hai."
+        }
+      ],
+      "timestamp": "2026-12-04T08:56:27.773Z"
+    },
+    {
+      "id": "pr-1796374578099",
+      "userId": "guest-1795594759749-4whv5",
+      "targetSentence": "Please leave the cheap sheep near the deep ship.",
+      "spokenSentence": "please leave the chief sheep near the deep",
+      "accuracyScore": 65,
+      "phoneticFeedback": "Achha attempt! Highlighted words ko aur clearly bolkar fluency & clarity dono improve karein.",
+      "wordFeedback": [
+        {
+          "word": "please",
+          "spokenWord": "please",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"please\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "leave",
+          "spokenWord": "leave",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"leave\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "the",
+          "spokenWord": "the",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"the\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "cheap",
+          "spokenWord": "chief",
+          "status": "mispronounced",
+          "tip": "Wrong/unclear: \"chief\" suna gaya, sahi word \"cheap\" hai."
+        },
+        {
+          "word": "sheep",
+          "spokenWord": "sheep",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"sheep\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "near",
+          "spokenWord": "near",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"near\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "the",
+          "spokenWord": "the",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"the\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "deep",
+          "spokenWord": "deep",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"deep\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "ship",
+          "status": "missing",
+          "tip": "Yeh word bolna reh gaya tha."
+        }
+      ],
+      "timestamp": "2026-12-04T08:56:18.099Z"
+    },
+    {
+      "id": "pr-1796374523435",
+      "userId": "guest-1795594759749-4whv5",
+      "targetSentence": "We witnessed very wonderful variations in the valley.",
+      "spokenSentence": "we witnessed very wonderful variations in the valley",
+      "accuracyScore": 73,
+      "phoneticFeedback": "Achha attempt! Highlighted words ko aur clearly bolkar fluency & clarity dono improve karein.",
+      "wordFeedback": [
+        {
+          "word": "we",
+          "spokenWord": "we",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"we\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "witnessed",
+          "spokenWord": "witnessed",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"witnessed\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "very",
+          "spokenWord": "very",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"very\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "wonderful",
+          "spokenWord": "wonderful",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"wonderful\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "variations",
+          "spokenWord": "variations",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"variations\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "in",
+          "spokenWord": "in",
+          "status": "correct"
+        },
+        {
+          "word": "the",
+          "spokenWord": "the",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"the\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "valley",
+          "spokenWord": "valley",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"valley\" ko aur saaf pronounce karein."
+        }
+      ],
+      "timestamp": "2026-12-04T08:55:23.435Z"
+    },
+    {
+      "id": "pr-1796374509152",
+      "userId": "guest-1795594759749-4whv5",
+      "targetSentence": "We witnessed very wonderful variations in the valley.",
+      "spokenSentence": "we witnessed very wonderful variations",
+      "accuracyScore": 52,
+      "phoneticFeedback": "Kuch words galat/unclear bole gaye ya flow toota. Audio sunke har word clearly repeat karein.",
+      "wordFeedback": [
+        {
+          "word": "we",
+          "spokenWord": "we",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"we\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "witnessed",
+          "spokenWord": "witnessed",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"witnessed\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "very",
+          "spokenWord": "very",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"very\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "wonderful",
+          "spokenWord": "wonderful",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"wonderful\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "variations",
+          "spokenWord": "variations",
+          "status": "minor_error",
+          "tip": "Unclear audio (50% clarity) — \"variations\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "in",
+          "status": "missing",
+          "tip": "Yeh word bolna reh gaya tha."
+        },
+        {
+          "word": "the",
+          "status": "missing",
+          "tip": "Yeh word bolna reh gaya tha."
+        },
+        {
+          "word": "valley",
+          "status": "missing",
+          "tip": "Yeh word bolna reh gaya tha."
+        }
+      ],
+      "timestamp": "2026-12-04T08:55:09.152Z"
+    },
+    {
+      "id": "pr-1796374149434",
+      "userId": "guest-1795594759749-4whv5",
+      "targetSentence": "Please leave the cheap sheep near the deep ship.",
+      "spokenSentence": "Please leave the chief sheep near the deep ship.",
+      "accuracyScore": 69,
+      "phoneticFeedback": "Achha attempt! Highlighted words ko aur clearly bolkar fluency & clarity dono improve karein.",
+      "wordFeedback": [
+        {
+          "word": "please",
+          "spokenWord": "please",
+          "status": "minor_error",
+          "tip": "Unclear audio (55% clarity) — \"please\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "leave",
+          "spokenWord": "leave",
+          "status": "minor_error",
+          "tip": "Unclear audio (55% clarity) — \"leave\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "the",
+          "spokenWord": "the",
+          "status": "minor_error",
+          "tip": "Unclear audio (55% clarity) — \"the\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "cheap",
+          "spokenWord": "chief",
+          "status": "mispronounced",
+          "tip": "Wrong/unclear: \"chief\" suna gaya, sahi word \"cheap\" hai."
+        },
+        {
+          "word": "sheep",
+          "spokenWord": "sheep",
+          "status": "minor_error",
+          "tip": "Unclear audio (55% clarity) — \"sheep\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "near",
+          "spokenWord": "near",
+          "status": "minor_error",
+          "tip": "Unclear audio (55% clarity) — \"near\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "the",
+          "spokenWord": "the",
+          "status": "minor_error",
+          "tip": "Unclear audio (55% clarity) — \"the\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "deep",
+          "spokenWord": "deep",
+          "status": "minor_error",
+          "tip": "Unclear audio (55% clarity) — \"deep\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "ship",
+          "spokenWord": "ship",
+          "status": "minor_error",
+          "tip": "Unclear audio (55% clarity) — \"ship\" ko aur saaf pronounce karein."
+        }
+      ],
+      "timestamp": "2026-12-04T08:49:09.434Z"
+    },
+    {
+      "id": "pr-1796374120745",
+      "userId": "guest-1795594759749-4whv5",
+      "targetSentence": "Good morning, how have you been doing lately?",
+      "spokenSentence": "Good morning. How have you been doing lately?",
+      "accuracyScore": 68,
+      "phoneticFeedback": "Achha attempt! Highlighted words ko aur clearly bolkar fluency & clarity dono improve karein.",
+      "wordFeedback": [
+        {
+          "word": "good",
+          "spokenWord": "good",
+          "status": "minor_error",
+          "tip": "Unclear audio (57% clarity) — \"good\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "morning",
+          "spokenWord": "morning",
+          "status": "minor_error",
+          "tip": "Unclear audio (57% clarity) — \"morning\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "how",
+          "spokenWord": "how",
+          "status": "minor_error",
+          "tip": "Unclear audio (57% clarity) — \"how\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "have",
+          "spokenWord": "have",
+          "status": "minor_error",
+          "tip": "Unclear audio (57% clarity) — \"have\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "you",
+          "spokenWord": "you",
+          "status": "correct"
+        },
+        {
+          "word": "been",
+          "spokenWord": "been",
+          "status": "minor_error",
+          "tip": "Unclear audio (57% clarity) — \"been\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "doing",
+          "spokenWord": "doing",
+          "status": "minor_error",
+          "tip": "Unclear audio (57% clarity) — \"doing\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "lately",
+          "spokenWord": "lately",
+          "status": "minor_error",
+          "tip": "Unclear audio (57% clarity) — \"lately\" ko aur saaf pronounce karein."
+        }
+      ],
+      "timestamp": "2026-12-04T08:48:40.745Z"
+    },
+    {
+      "id": "pr-1796374073061",
+      "userId": "guest-1795594759749-4whv5",
+      "targetSentence": "We witnessed very wonderful variations in the valley.",
+      "spokenSentence": "We witnessed very wonderful valuations in the Valley.",
+      "accuracyScore": 63,
+      "phoneticFeedback": "Kuch words galat/unclear bole gaye ya flow toota. Audio sunke har word clearly repeat karein.",
+      "wordFeedback": [
+        {
+          "word": "we",
+          "spokenWord": "we",
+          "status": "minor_error",
+          "tip": "Unclear audio (56% clarity) — \"we\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "witnessed",
+          "spokenWord": "witnessed",
+          "status": "minor_error",
+          "tip": "Unclear audio (56% clarity) — \"witnessed\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "very",
+          "spokenWord": "very",
+          "status": "minor_error",
+          "tip": "Unclear audio (56% clarity) — \"very\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "wonderful",
+          "spokenWord": "wonderful",
+          "status": "minor_error",
+          "tip": "Unclear audio (56% clarity) — \"wonderful\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "variations",
+          "spokenWord": "valuations",
+          "status": "mispronounced",
+          "tip": "Wrong/unclear: \"valuations\" suna gaya, sahi word \"variations\" hai."
+        },
+        {
+          "word": "in",
+          "spokenWord": "in",
+          "status": "correct"
+        },
+        {
+          "word": "the",
+          "spokenWord": "the",
+          "status": "minor_error",
+          "tip": "Unclear audio (56% clarity) — \"the\" ko aur saaf pronounce karein."
+        },
+        {
+          "word": "valley",
+          "spokenWord": "valley",
+          "status": "minor_error",
+          "tip": "Unclear audio (56% clarity) — \"valley\" ko aur saaf pronounce karein."
+        }
+      ],
+      "timestamp": "2026-12-04T08:47:53.062Z"
+    },
+    {
+      "id": "pr-1796314578884",
+      "userId": "guest-1795594759749-4whv5",
+      "targetSentence": "We witnessed very wonderful variations in the valley.",
+      "spokenSentence": "We witness the very, very wonderful variations in the valley.",
+      "accuracyScore": 55,
+      "phoneticFeedback": "Kuch words galat/unclear bole gaye ya flow toota. Audio sunke har word clearly repeat karein.",
+      "wordFeedback": [
+        {
+          "word": "we",
+          "spokenWord": "we",
+          "status": "correct"
+        },
+        {
+          "word": "witnessed",
+          "spokenWord": "witness",
+          "status": "mispronounced",
+          "tip": "Wrong/unclear: \"witness\" suna gaya, sahi word \"witnessed\" hai."
+        },
+        {
+          "word": "very",
+          "spokenWord": "the very",
+          "status": "minor_error",
+          "tip": "\"very\" se pehle \"the\" extra/unclear suna gaya."
+        },
+        {
+          "word": "wonderful",
+          "spokenWord": "very wonderful",
+          "status": "minor_error",
+          "tip": "\"wonderful\" se pehle \"very\" extra/unclear suna gaya."
+        },
+        {
+          "word": "variations",
+          "spokenWord": "variations",
+          "status": "correct"
+        },
+        {
+          "word": "in",
+          "spokenWord": "in",
+          "status": "correct"
+        },
+        {
+          "word": "the",
+          "spokenWord": "the",
+          "status": "correct"
+        },
+        {
+          "word": "valley",
+          "spokenWord": "valley",
+          "status": "correct"
+        }
+      ],
+      "timestamp": "2026-12-03T16:16:18.884Z"
+    },
+    {
+      "id": "pr-1796314202548",
+      "userId": "guest-1795594759749-4whv5",
+      "targetSentence": "We witnessed very wonderful variations in the valley.",
+      "spokenSentence": "We witnessed very wonderful variations in the Bali.",
+      "accuracyScore": 71,
+      "phoneticFeedback": "Achha attempt! Highlighted words ko aur clearly bolkar fluency & clarity dono improve karein.",
+      "wordFeedback": [
+        {
+          "word": "we",
+          "spokenWord": "we",
+          "status": "correct"
+        },
+        {
+          "word": "witnessed",
+          "spokenWord": "witnessed",
+          "status": "correct"
+        },
+        {
+          "word": "very",
+          "spokenWord": "very",
+          "status": "correct"
+        },
+        {
+          "word": "wonderful",
+          "spokenWord": "wonderful",
+          "status": "correct"
+        },
+        {
+          "word": "variations",
+          "spokenWord": "variations",
+          "status": "correct"
+        },
+        {
+          "word": "in",
+          "spokenWord": "in",
+          "status": "correct"
+        },
+        {
+          "word": "the",
+          "spokenWord": "the",
+          "status": "correct"
+        },
+        {
+          "word": "valley",
+          "spokenWord": "bali",
+          "status": "mispronounced",
+          "tip": "Wrong/unclear: \"bali\" suna gaya, sahi word \"valley\" hai."
+        }
+      ],
+      "timestamp": "2026-12-03T16:10:02.548Z"
+    },
+    {
+      "id": "pr-1796313790306",
+      "userId": "guest-1795594759749-4whv5",
+      "targetSentence": "Good morning, how have you been doing lately?",
+      "spokenSentence": "Good morning. How have you been lately?",
+      "accuracyScore": 63,
+      "phoneticFeedback": "Kuch words galat/unclear bole gaye ya flow toota. Audio sunke har word clearly repeat karein.",
+      "wordFeedback": [
+        {
+          "word": "good",
+          "spokenWord": "good",
+          "status": "correct"
+        },
+        {
+          "word": "morning",
+          "spokenWord": "morning",
+          "status": "correct"
+        },
+        {
+          "word": "how",
+          "spokenWord": "how",
+          "status": "correct"
+        },
+        {
+          "word": "have",
+          "spokenWord": "have",
+          "status": "correct"
+        },
+        {
+          "word": "you",
+          "spokenWord": "you",
+          "status": "correct"
+        },
+        {
+          "word": "been",
+          "spokenWord": "been",
+          "status": "correct"
+        },
+        {
+          "word": "doing",
+          "spokenWord": "lately",
+          "status": "mispronounced",
+          "tip": "Wrong/unclear: \"lately\" suna gaya, sahi word \"doing\" hai."
+        },
+        {
+          "word": "lately",
+          "status": "missing",
+          "tip": "Yeh word bolna reh gaya tha."
+        }
+      ],
+      "timestamp": "2026-12-03T16:03:10.306Z"
+    },
+    {
+      "id": "pr-1796313767477",
+      "userId": "guest-1795594759749-4whv5",
+      "targetSentence": "We witnessed very wonderful variations in the valley.",
+      "spokenSentence": "We witnessed the Valley. Wonderful.",
+      "accuracyScore": 31,
+      "phoneticFeedback": "Kuch words galat/unclear bole gaye ya flow toota. Audio sunke har word clearly repeat karein.",
+      "wordFeedback": [
+        {
+          "word": "we",
+          "spokenWord": "we",
+          "status": "correct"
+        },
+        {
+          "word": "witnessed",
+          "spokenWord": "witnessed",
+          "status": "correct"
+        },
+        {
+          "word": "very",
+          "spokenWord": "the",
+          "status": "mispronounced",
+          "tip": "Wrong/unclear: \"the\" suna gaya, sahi word \"very\" hai."
+        },
+        {
+          "word": "wonderful",
+          "spokenWord": "valley wonderful",
+          "status": "minor_error",
+          "tip": "\"wonderful\" se pehle \"valley\" extra/unclear suna gaya."
+        },
+        {
+          "word": "variations",
+          "status": "missing",
+          "tip": "Yeh word bolna reh gaya tha."
+        },
+        {
+          "word": "in",
+          "status": "missing",
+          "tip": "Yeh word bolna reh gaya tha."
+        },
+        {
+          "word": "the",
+          "status": "missing",
+          "tip": "Yeh word bolna reh gaya tha."
+        },
+        {
+          "word": "valley",
+          "status": "missing",
+          "tip": "Yeh word bolna reh gaya tha."
+        }
+      ],
+      "timestamp": "2026-12-03T16:02:47.477Z"
+    },
+    {
+      "id": "pr-1796311847339",
+      "userId": "guest-1795594759749-4whv5",
+      "targetSentence": "We witnessed very wonderful variations in the valley.",
+      "spokenSentence": "We witnessed very wonderful variation. In the belly.",
+      "accuracyScore": 75,
+      "phoneticFeedback": "Achha attempt! Kuch words mein clarity aur sound endings ko aur sharp karein.",
+      "wordFeedback": [
+        {
+          "word": "we",
+          "spokenWord": "we",
+          "status": "correct"
+        },
+        {
+          "word": "witnessed",
+          "spokenWord": "witnessed",
+          "status": "correct"
+        },
+        {
+          "word": "very",
+          "spokenWord": "very",
+          "status": "correct"
+        },
+        {
+          "word": "wonderful",
+          "spokenWord": "wonderful",
+          "status": "correct"
+        },
+        {
+          "word": "variations",
+          "spokenWord": "variation",
+          "status": "minor_error",
+          "tip": "Aapne \"variation\" bola, par exact pronunciation \"variations\" hai."
+        },
+        {
+          "word": "in",
+          "spokenWord": "in",
+          "status": "correct"
+        },
+        {
+          "word": "the",
+          "spokenWord": "the",
+          "status": "correct"
+        },
+        {
+          "word": "valley",
+          "spokenWord": "belly",
+          "status": "mispronounced",
+          "tip": "Wrong/unclear: \"belly\" suna gaya, sahi word \"valley\" hai."
+        }
+      ],
+      "timestamp": "2026-12-03T15:30:47.339Z"
+    },
     {
       "id": "pr-1795594658290",
       "userId": "guest-1795588832206-prfza",
